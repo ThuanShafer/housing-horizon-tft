@@ -1,0 +1,117 @@
+@import url("kotahitanga.css");
+
+/* Auckland Council core logo colours */
+:root {
+  --ac-ocean: #1e3d51;
+  --ac-shore: #428fbf;
+  --ac-leaf: #87aa3e;
+  --ac-flower: #ee2e27;
+
+  /* Surfaces — Ocean-anchored UI */
+  --bg: #142736;
+  --ink: #e8eef3;
+  --muted: #9eb4c4;
+  --line: #2f5066;
+  --paper: #1e3d51;
+  --inset: #172f3f;
+  --track: #2a4a5e;
+
+  /* Interaction */
+  --signal: var(--ac-shore);
+  --signal-strong: #2f6f94;
+  --signal-ink: #f4f9fc;
+  --accent: var(--ac-leaf);
+  --accent-2: var(--ac-shore);
+
+  /* Housing stability tiers */
+  --severe: var(--ac-flower);
+  --unstable: #e07a4f;
+  --risk: #d4a85c;
+  --subsidised: #5c9ebc;
+  --stable: var(--ac-leaf);
+
+  /* Input domains (derived from brand palette) */
+  --d-housing: var(--ac-shore);
+  --d-temporal: #6aa8cf;
+  --d-demographic: var(--ac-leaf);
+  --d-area: #c96a52;
+  --d-household: #3d7fa6;
+  --d-socio: #5a8fad;
+  --d-service: #b87898;
+  --d-health: #6f9f48;
+  --d-justice: var(--ac-flower);
+  --d-behaviour: #d4a85c;
+  --d-macro: #7a9db3;
+
+  /* Evaluation chart accents */
+  --metric-recall: var(--ac-leaf);
+  --metric-precision: #d4a85c;
+  --metric-accuracy: var(--ac-shore);
+  --metric-specificity: #3d7fa6;
+
+  --sans: "Fira Sans", "Helvetica Neue", Arial, sans-serif;
+  --mono: "Fira Mono", ui-monospace, monospace;
+  color-scheme: dark;
+}
+
+.brand-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  width: min(1180px, calc(100% - 1.4rem));
+  margin: 0 auto;
+  padding: 0.85rem 0 0.65rem;
+}
+
+.brand-lockup {
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  color: var(--ink);
+  flex: 1 1 auto;
+  min-width: min(100%, 16rem);
+}
+
+.brand-lockup:hover .brand-logo {
+  filter: brightness(1.06);
+}
+
+.brand-logo {
+  display: block;
+  width: min(100%, 22.5rem);
+  height: auto;
+  max-height: 4.75rem;
+  object-fit: contain;
+  object-position: left center;
+}
+
+.brand-program {
+  margin: 0;
+  font-size: clamp(0.95rem, 1.6vw, 1.12rem);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+  text-align: right;
+  line-height: 1.35;
+}
+
+.brand-divider {
+  color: var(--line);
+  margin: 0 0.15rem;
+}
+
+@media (max-width: 720px) {
+  .brand-strip {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .brand-program {
+    text-align: left;
+  }
+  .brand-logo {
+    max-height: 4.25rem;
+    width: min(100%, 19rem);
+  }
+}

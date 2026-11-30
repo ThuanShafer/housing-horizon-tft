@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Housing Horizon · TFT architecture walk-through</title>
+<link rel="icon" href="/assets/pohutukawa-mark.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;500&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="brand.css">
+<style>
+:root{
+  --panel: var(--ac-ocean);
+  --panel2: #243d51;
+  --line2: #3a5f78;
+  --ink2: #c5d4de;
+  --ink3: var(--muted);
+  --static: #6a8fad;
+  --obs: var(--ac-leaf);
+  --known: #d4a85c;
+  --target: var(--ac-shore);
+  --human: #d4a85c;
+  --serif: var(--sans);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:14px;overflow:hidden}
+#app{display:grid;grid-template-columns:268px 1fr 404px;grid-template-rows:56px 1fr;height:100vh}
+header{grid-column:1/-1;display:flex;align-items:center;gap:18px;padding:0 18px;border-bottom:none;background:linear-gradient(180deg,var(--ac-ocean),var(--bg));position:relative;overflow:hidden}
+header::after{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:linear-gradient(90deg,var(--ac-ocean) 0%,var(--ac-ocean) 22%,var(--ac-shore) 22%,var(--ac-shore) 47%,var(--ac-leaf) 47%,var(--ac-leaf) 72%,var(--ac-flower) 72%,var(--ac-flower) 100%)}
+header::before{content:"";position:absolute;right:-1rem;top:0;bottom:3px;width:min(38%,18rem);pointer-events:none;opacity:.1;background-image:var(--kotahi-unity);background-size:56px 56px;mask-image:linear-gradient(90deg,transparent 0%,#000 40%);-webkit-mask-image:linear-gradient(90deg,transparent 0%,#000 40%)}
+header h1{font-family:var(--serif);font-weight:600;font-size:17px;margin:0;letter-spacing:.1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .sub{color:var(--ink3);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .tag{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--ink);border:1px solid var(--ac-shore);background:var(--inset);padding:3px 8px;border-radius:4px;white-space:nowrap}
+/* left */
+#left{border-right:1px solid var(--line);background:var(--panel);overflow:auto;padding:14px 12px 18px}
+.sec{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin:4px 4px 8px}
+#stages{list-style:none;margin:0 0 16px;padding:0;counter-reset:s}
+#stages li{display:flex;gap:9px;align-items:flex-start;padding:7px 8px;border-radius:6px;cursor:pointer;color:var(--ink2);font-size:13px;line-height:1.3;border:1px solid transparent}
+#stages li:hover{background:var(--panel2);color:var(--ink)}
+#stages li.on{background:#2a4a5e;border-color:var(--ac-shore);color:#fff}
+#stages li .n{font-family:var(--mono);font-size:11px;color:var(--ink3);min-width:18px;padding-top:1px}
+#stages li.on .n{color:var(--accent)}
+#stages li .grp{display:block;font-size:10.5px;color:var(--ink3);font-family:var(--mono);margin-top:2px}
+.ctl{margin:0 4px 14px}
+.ctl label{display:block;font-size:12px;color:var(--ink2);margin-bottom:6px}
+select,button{font-family:var(--sans);font-size:13px;color:var(--ink);background:var(--panel2);border:1px solid var(--line2);border-radius:6px;padding:7px 9px;width:100%}
+button{cursor:pointer;width:auto}
+button:hover{border-color:var(--ac-shore)}
+input[type=range]{width:100%;accent-color:var(--accent)}
+.rowb{display:flex;gap:6px}
+.rowb button{flex:1}
+.tog{display:flex;align-items:flex-start;gap:8px;font-size:12px;color:var(--ink2);margin:8px 0;cursor:pointer;line-height:1.35}
+.tog input{margin-top:2px;accent-color:var(--accent)}
+.val{font-family:var(--mono);color:var(--ink);float:right}
+.legend{display:grid;grid-template-columns:12px 1fr;gap:6px 8px;align-items:center;font-size:12px;color:var(--ink2);margin:0 4px}
+.sw{width:12px;height:12px;border-radius:3px}
+/* center */
+#stage{position:relative;overflow:hidden;background-image:radial-gradient(1200px 700px at 50% 40%,var(--ac-ocean) 0%,var(--bg) 70%),var(--kotahi-bg);background-repeat:no-repeat,repeat;background-size:100% 100%,auto 4.75rem;background-blend-mode:normal,soft-light}
+#stage canvas{display:block}
+#labels{position:absolute;inset:0;pointer-events:none}
+.l3{font-family:var(--mono);font-size:10.5px;color:var(--ink2);white-space:nowrap;transition:opacity .4s;text-shadow:0 1px 2px #000}
+.l3.layer{font-family:var(--sans);font-weight:600;font-size:12px;color:#dbe5f3;letter-spacing:.02em;background:#0e1724cc;border:1px solid var(--line2);padding:3px 7px;border-radius:4px}
+.l3.layer small{display:block;font-family:var(--mono);font-weight:400;font-size:10px;color:var(--ink3)}
+.l3.blk{font-family:var(--sans);font-size:11.5px;font-weight:600;color:#eef3fa;text-align:center;line-height:1.2}
+.l3.blk small{display:block;font-weight:400;font-family:var(--mono);font-size:9.5px;color:#b8c4d6}
+.l3.row{font-size:9.5px;color:var(--ink3)}
+.l3.ctx{font-size:11px;color:#d7c9ff;font-weight:500}
+.l3.warn{color:#ffd9d6}
+#hud{position:absolute;left:14px;top:12px;font-family:var(--mono);font-size:11px;color:var(--ink3);pointer-events:none;line-height:1.6}
+#hud b{color:var(--ink2);font-weight:500}
+#tip{position:absolute;pointer-events:none;background:#0d1522f2;border:1px solid var(--line2);border-radius:6px;padding:7px 9px;font-size:12px;color:var(--ink);display:none;max-width:260px;z-index:5;line-height:1.4}
+#tip .k{font-family:var(--mono);font-size:10.5px;color:var(--ink3)}
+#navbtns{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:6px;align-items:center;background:#0e1724d9;border:1px solid var(--line2);padding:6px;border-radius:8px}
+#navbtns button{padding:6px 11px;font-size:12.5px}
+#navbtns .pos{font-family:var(--mono);font-size:11px;color:var(--ink3);padding:0 6px;min-width:56px;text-align:center}
+#foot{position:absolute;right:12px;top:12px;font-size:10.5px;color:var(--ink3);max-width:330px;text-align:right;line-height:1.4;pointer-events:none}
+/* right */
+#right{border-left:1px solid var(--line);background:var(--panel);overflow:auto;padding:16px 16px 28px}
+#right h2{font-family:var(--serif);font-weight:600;font-size:19px;margin:2px 0 4px;line-height:1.25}
+#right .kicker{font-family:var(--mono);font-size:10.5px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+#right p{color:var(--ink2);line-height:1.55;margin:8px 0}
+#right p b{color:var(--ink);font-weight:600}
+.eq{font-family:var(--mono);font-size:12px;background:#0c1420;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:4px;padding:9px 10px;margin:10px 0;color:#d9e4f4;line-height:1.75;overflow-x:auto;white-space:nowrap}
+.eq .c{color:var(--ink3)}
+.eq sub,.eq sup{font-size:9.5px}
+.study{background:#141f30;border:1px solid var(--line);border-radius:6px;padding:9px 11px;margin:10px 0}
+.study h4{margin:0 0 6px;font-size:11px;font-family:var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--known);font-weight:500}
+.study ul{margin:0;padding-left:16px;color:var(--ink2);line-height:1.5}
+.study li{margin:2px 0}
+.card{border-top:1px solid var(--line);margin-top:16px;padding-top:12px}
+.card h3{font-size:11px;font-family:var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--ink3);margin:0 0 9px;font-weight:500;display:flex;justify-content:space-between}
+.card h3 span{text-transform:none;letter-spacing:0;color:var(--ink3)}
+.bars{display:grid;grid-template-columns:150px 1fr 40px;gap:4px 8px;align-items:center;font-size:11.5px}
+.bars .nm{color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer}
+.bars .nm.core{color:var(--ink);font-weight:600}
+.bars .nm.sel{color:#fff;text-decoration:underline}
+.bars .tr{height:9px;background:#0c1420;border-radius:2px;position:relative;overflow:hidden}
+.bars .fl{position:absolute;left:0;top:0;bottom:0;border-radius:2px}
+.bars .pc{font-family:var(--mono);font-size:10.5px;color:var(--ink3);text-align:right}
+.bars .muted{opacity:.35}
+.sub3{font-size:10.5px;font-family:var(--mono);color:var(--ink3);margin:10px 0 5px}
+svg text{font-family:var(--mono)}
+.fc{width:100%;border-collapse:collapse;font-size:12px}
+.fc th{font-family:var(--mono);font-weight:400;color:var(--ink3);font-size:10.5px;text-align:right;padding:3px 4px;border-bottom:1px solid var(--line)}
+.fc th:first-child,.fc td:first-child{text-align:left}
+.fc td{padding:5px 4px;text-align:right;font-family:var(--mono);border-bottom:1px solid #1a2638}
+.pill{display:inline-block;padding:1px 7px;border-radius:10px;font-size:10.5px;font-family:var(--sans);font-weight:600}
+.pill.stable{background:#2a4420;color:#c5e08a}.pill.risk{background:#3d3520;color:#f0d9a0}.pill.severe{background:#4a1f1d;color:#ffb4b0}
+.dec{border:1px solid var(--line2);border-radius:6px;padding:10px 11px;background:#121d2d;font-size:12.5px;line-height:1.5;color:var(--ink2)}
+.dec b{color:var(--ink)}
+.dec .route{font-weight:600;font-size:13.5px;margin-bottom:4px}
+.varcard{background:#16202f;border:1px solid #33456a;border-radius:6px;padding:10px 11px;margin-top:10px;font-size:12.5px;color:var(--ink2);line-height:1.5}
+.varcard .t{color:#fff;font-weight:600;font-size:13.5px}
+.varcard .meta{font-family:var(--mono);font-size:10.5px;color:var(--ink3)}
+.x{float:right;cursor:pointer;color:var(--ink3);font-family:var(--mono)}
+kbd{font-family:var(--mono);font-size:10.5px;border:1px solid var(--line2);border-radius:3px;padding:0 4px;color:var(--ink2)}
+#loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink3);font-family:var(--mono);font-size:12px}
+@media (max-width:1100px){
+  html,body{overflow:auto}
+  #app{grid-template-columns:1fr;grid-template-rows:auto auto 70vh auto;height:auto}
+  #left{border-right:0;border-bottom:1px solid var(--line)}
+  #stages{display:flex;flex-wrap:wrap;gap:4px}
+  #stages li{flex:1 1 140px}
+  #right{border-left:0}
+  header{height:auto;padding:10px 14px;flex-wrap:wrap}
+}
+</style>
+</head>
+<body>
+<div id="app">
+<header>
+  <img src="/assets/pohutukawa-mark.svg" width="40" height="40" alt="" style="flex:none;height:2.5rem;width:auto">
+  <h1>Housing Horizon · TFT architecture</h1>
+  <div class="sub" id="portal-sub">Loading bundle from this portal…</div>
+  <a class="tag" href="/" style="text-decoration:none;color:inherit">← Housing Horizon dashboard</a>
+</header>
+
+<aside id="left">
+  <div class="sec">Walk through the model</div>
+  <ol id="stages"></ol>
+
+  <div class="sec">Held-out test whānau (seed 42)</div>
+  <div class="ctl">
+    <select id="scn">
+      <option value="W050" selected>W050 · Kaipātiki</option>
+      <option value="W188">W188 · Ōtara-Papatoetoe</option>
+      <option value="W174">W174 · Ōtara-Papatoetoe</option>
+    </select>
+  </div>
+  <div class="ctl">
+    <label>Decision horizon <span class="val" id="hv">t + 6</span></label>
+    <input type="range" id="hz" min="1" max="12" value="6">
+  </div>
+  <div class="ctl">
+    <label>Planned support places (known-ahead scenario) <span class="val" id="pv">0%</span></label>
+    <input type="range" id="pl" min="0" max="100" value="0">
+  </div>
+  <div class="ctl">
+    <p style="font-size:11.5px;color:var(--ink3);margin:8px 4px 10px;line-height:1.45">Ethnicity is <b>audit-only</b> in Housing Horizon (not fed to the TFT). Major event context is workbook context only.</p>
+    <label class="tog"><input type="checkbox" id="cal" checked> Apply conformal calibration to intervals</label>
+    <label class="tog"><input type="checkbox" id="flow" checked> Show data-flow particles</label>
+    <label class="tog"><input type="checkbox" id="rowl" checked> Show variable row labels</label>
+  </div>
+
+  <div class="sec">Colour key</div>
+  <div class="legend">
+    <span class="sw" style="background:var(--static)"></span>Static covariates (fixed per origin)
+    <span class="sw" style="background:var(--obs)"></span>Observed inputs (past only)
+    <span class="sw" style="background:var(--known)"></span>Known-ahead inputs (past + future)
+    <span class="sw" style="background:var(--target)"></span>Target: past tier signal (illustrative index)
+    <span class="sw" style="background:var(--human)"></span>Caseworker (human) path
+  </div>
+  <p style="font-size:11.5px;color:var(--ink3);margin:14px 4px 0;line-height:1.5">Drag to orbit · scroll to zoom · right-drag to pan · click any cube or bar to trace a variable · <kbd>←</kbd> <kbd>→</kbd> step</p>
+</aside>
+
+<main id="stage">
+  <div id="loading">Loading 3D scene…</div>
+  <div id="labels"></div>
+  <div id="hud"></div>
+  <div id="tip"></div>
+  <div id="navbtns">
+    <button id="prev">◀ Prev</button>
+    <span class="pos" id="pos">0 / 11</span>
+    <button id="next">Next ▶</button>
+    <button id="tour">▶ Auto tour</button>
+    <button id="reset">Reset view</button>
+  </div>
+  <div id="foot">Architecture after Lim, Arık, Loeff &amp; Pfister (2021), <i>International Journal of Forecasting</i> 37(4). Variables, horizons and decision steps from the project's Figures 1–2. Values are simulated for explanation.</div>
+</main>
+
+<aside id="right">
+  <div class="card" id="cPortal"></div>
+  <div id="explain"></div>
+  <div id="varbox"></div>
+  <div class="card" id="cWeights"></div>
+  <div class="card" id="cAttn"></div>
+  <div class="card" id="cFc"></div>
+  <div class="card" id="cDec"></div>
+</aside>
+</div>
+
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"
+}}
+</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+let PORTAL = null;
+
+/* =========================================================
+   1. STUDY DESIGN CONSTANTS (from project Figures 1 & 2)
+   ========================================================= */
+const K = 12, H = 12, LB = 11, SP = 0.42;       // look-back k = 12 months (Housing Horizon encoder), horizon 12
+const X = p => p * SP;                           // position p ∈ [-11 … 12], p = 0 is origin t
+const ORIGIN_M = 11, ORIGIN_Y = 2025;             // forecast origin t = Oct 2026 (illustrative)
+const MON = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const monthOf = p => { const a = ORIGIN_M + p; const m = ((a % 12) + 12) % 12; return { m, y: ORIGIN_Y + Math.floor(a / 12), s: MON[m] + ' ' + String(ORIGIN_Y + Math.floor(a / 12)).slice(2) }; };
+const TH = { risk: 40, severe: 70 };             // illustrative index bands (agreed threshold set with partners)
+const QUANT = [0.1, 0.5, 0.9];
+
+const VARS = [
+ {id:'nzdep_decile', g:'static', nm:'NZDep decile, 1 to 10', core:false, src:'Area', how:'NZDep decile, 1 to 10.'},
+ {id:'sole_parent', g:'static', nm:'1 if the whānau is a sole-parent household', core:false, src:'Household', how:'1 if the whānau is a sole-parent household.'},
+ {id:'dependants_count', g:'static', nm:'Number of dependants', core:false, src:'Household', how:'Number of dependants.'},
+ {id:'household_size_start', g:'static', nm:'Household size at the start of the panel', core:false, src:'Household', how:'Household size at the start of the panel.'},
+ {id:'disability', g:'static', nm:'1 if a disability is recorded', core:false, src:'Health', how:'1 if a disability is recorded.'},
+ {id:'prior_justice_history', g:'static', nm:'1 if a justice history was already recorded', core:false, src:'Justice', how:'1 if a justice history was already recorded.'},
+ {id:'tenure_start', g:'static', nm:'Tenure at the start of the spell', core:true, src:'Housing', how:'Tenure at the start of the spell.'},
+ {id:'age_band', g:'static', nm:'Age band of the reference adult', core:false, src:'Demographic', how:'Age band of the reference adult.'},
+ {id:'residency_status', g:'static', nm:'Residency status', core:false, src:'Demographic', how:'Residency status.'},
+ {id:'local_board', g:'static', nm:'Auckland local board', core:false, src:'Area', how:'Auckland local board.'},
+ {id:'whanau_type', g:'static', nm:'Whānau composition', core:false, src:'Household', how:'Whānau composition.'},
+ {id:'tier_path', g:'target', nm:'Past tier stress (encoder path)', core:true, src:'Housing Horizon', how:'Five-tier stability label history enters the past window like Lim et al. past targets.'},
+ {id:'housing_cost_burden', g:'obs', nm:'Housing cost divided by income', core:true, src:'Housing', sensitive:false, how:'Housing cost divided by income.'},
+ {id:'emergency_accommodation_type', g:'obs', nm:'Emergency accommodation type, or None', core:true, src:'Service / Policy', sensitive:false, how:'Emergency accommodation type, or None.'},
+ {id:'rent_arrears', g:'obs', nm:'Rent owing', core:true, src:'Housing', sensitive:false, how:'Rent owing. An outcome component of the tier, not a future input.'},
+ {id:'deprivation_category', g:'obs', nm:'Dwelling situation this month', core:true, src:'Housing', sensitive:false, how:'Dwelling situation this month. An outcome component of the tier.'},
+ {id:'local_median_rent', g:'obs', nm:'Local median rent', core:true, src:'Area', sensitive:false, how:'Local median rent.'},
+ {id:'emergency_housing_stay', g:'obs', nm:'1 if this month is an emergency-housing stay', core:true, src:'Housing', sensitive:false, how:'1 if this month is an emergency-housing stay. An outcome component.'},
+ {id:'essential_spend_share', g:'obs', nm:'Share of income spent on essentials', core:true, src:'Socio-economic', sensitive:false, how:'Share of income spent on essentials.'},
+ {id:'gambling_spend_share', g:'obs', nm:'Share of income spent on gambling', core:true, src:'Behavioural', sensitive:true, how:'Share of income spent on gambling.'},
+ {id:'ocr_rate', g:'obs', nm:'Official cash rate', core:false, src:'Macro & Events', sensitive:false, how:'Official cash rate.'},
+ {id:'moves_12m', g:'obs', nm:'Moves in the past 12 months', core:false, src:'Housing', sensitive:false, how:'Moves in the past 12 months. An outcome component of the tier.'},
+ {id:'lease_months_remaining', g:'known', nm:'Months left on the lease', src:'Housing', how:'Months left on the lease. 99 means there is no fixed lease.'},
+ {id:'school_holiday', g:'known', nm:'1 if the month includes school holidays in this panel', src:'Temporal', how:'1 if the month includes school holidays in this panel.'},
+ {id:'public_holidays', g:'known', nm:'Public holidays in the month', src:'Temporal', how:'Public holidays in the month.'},
+ {id:'benefit_indexation', g:'known', nm:'1 in the month benefits are indexed', src:'Service / Policy', how:'1 in the month benefits are indexed.'},
+ {id:'planned_support_places', g:'known', nm:'Planned support places recorded for the whānau', src:'Service / Policy', how:'Planned support places recorded for the whānau.'},
+ {id:'month_of_year', g:'known', nm:'Calendar month, 1 to 12', src:'Temporal', how:'Calendar month, 1 to 12.'},
+ {id:'quarter', g:'known', nm:'Calendar quarter, 1 to 4', src:'Temporal', how:'Calendar quarter, 1 to 4.'},
+];
+const STATV = VARS.filter(v=>v.g==='static');
+const OBSV  = VARS.filter(v=>v.g==='obs');
+const KNOWNV= VARS.filter(v=>v.g==='known');
+const TARGET= VARS.find(v=>v.id==='tier_path');
+const PASTV = [TARGET, ...OBSV, ...KNOWNV];
+const FUTV  = KNOWNV;
+const GROUP_HUE = { static:0.71, obs:0.475, known:0.105, target:0.6 };
+function varColor(v){
+  const list = v.g==='static'?STATV : v.g==='obs'?OBSV : v.g==='known'?KNOWNV : [TARGET];
+  const k = list.indexOf(v), n = Math.max(1, list.length-1);
+  const l = list.length===1 ? 0.62 : 0.44 + 0.3*(k/n);
+  const s = v.g==='known'?0.72:0.58;
+  return new THREE.Color().setHSL(GROUP_HUE[v.g], s, l);
+}
+VARS.forEach((v,i)=>{ v.i=i; v.col = varColor(v); v.hex = '#'+v.col.getHexString(); });
+/* =========================================================
+   2. HELD-OUT WHĀNAU PATHS (paths animate the 3D scene)
+   ========================================================= */
+function rng(seed){ return function(){ seed|=0; seed=seed+0x6D2B79F5|0; let t=Math.imul(seed^seed>>>15,1|seed); t=t+Math.imul(t^t>>>7,61|t)^t; return ((t^t>>>14)>>>0)/4294967296; }; }
+const c01 = x => Math.max(0, Math.min(1, x));
+const seedFromId = id => [...id].reduce((a,c)=>a+c.charCodeAt(0), 0);
+const SCN = {
+  W050:{ name:'W050', lease:1, vol:1.05, sole:true,
+    desc:'Held-out test whānau · Kaipātiki · high housing cost burden and rent arrears near origin.' },
+  W188:{ name:'W188', lease:4, vol:1.2, sole:false,
+    desc:'Held-out test whānau · Ōtara-Papatoetoe · unstable tier shift at six months in the bundle.' },
+  W174:{ name:'W174', lease:null, vol:1.1, sole:false,
+    desc:'Held-out test whānau · Ōtara-Papatoetoe · unstable transitional pattern in evaluation.' },
+};
+function genSeries(key){
+  const r = rng(seedFromId(key)), n = () => r()-0.5;
+  const A = f => Array.from({length:K}, (_,i)=>f(i));
+  const S = { tier_path: A(i => Math.max(0, Math.min(100, 28 + 12*Math.sin(i/2.4) + 6*n() + (key==='W050'? i*0.8 : 0)))) };
+  const profile = {
+    W050: { housing_cost_burden: i => c01(.55 + i*0.02 + .04*n()), rent_arrears: i => c01(.2 + i*0.06 + .05*n()), gambling_spend_share: i => c01(.08 + .03*n()) },
+    W188: { housing_cost_burden: i => c01(.45 + .05*n()), emergency_housing_stay: i => (i>8? .7 : 0), moves_12m: i => c01(.35 + .04*n()) },
+    W174: { housing_cost_burden: i => c01(.5 + .04*n()), deprivation_category: i => c01(.4 + (i>7?.25:0)), essential_spend_share: i => c01(.7 + .03*n()) },
+  }[key] || {};
+  OBSV.forEach(v => {
+  const custom = profile[v.id];
+    S[v.id] = A(i => custom ? custom(i) : c01(.35 + .12*Math.sin((i+v.i)/3) + .04*n()));
+  });
+  return S;
+}
+function knownAt(key, id, p, places){
+  const mo = monthOf(p).m, L = SCN[key]?.lease;
+  switch(id){
+    case 'month_of_year': return (mo + 1) / 12;
+    case 'quarter': return (Math.floor(mo / 3) + 1) / 4;
+    case 'school_holiday': return [0,3,6,9,11].includes(mo) ? 1 : .12;
+    case 'public_holidays': return [3,4,9,11].includes(mo) ? .55 : .12;
+    case 'benefit_indexation': return mo === 3 ? 1 : 0;
+    case 'lease_months_remaining': return L == null ? .45 : (p <= L ? c01(1 - (L - p) / 12) : 0);
+    case 'planned_support_places': return p > 0 ? places : .15;
+  }
+  return 0;
+}
+const softmax = a => { const m=Math.max(...a); const e=a.map(x=>Math.exp(x-m)); const s=e.reduce((p,c)=>p+c,0); return e.map(x=>x/s); };
+const mean = a => a.reduce((p,c)=>p+c,0)/a.length;
+const sd = a => { const m=mean(a); return Math.sqrt(mean(a.map(x=>(x-m)**2))); };
+
+const BASE = { tier_path: 1.4 };
+const SBASE = { tenure_start: 1.15, local_board: 1.1, housing_cost_burden: 1.0 };
+function varPrior(id){
+  const hit = PORTAL?.metrics?.importance?.history?.find(row => row.name === id);
+  return 0.35 + (hit?.weight || 0.03) * 2.2;
+}
+
+function compute(st){
+  const key = st.scn, S = genSeries(key), places = st.places;
+  // values at each past position for every past variable
+  const val = (v,i) => v.g==='known' ? knownAt(key, v.id, i-11, places) : (v.id==='tier_path' ? S.tier_path[i]/100 : S[v.id][i]);
+  const stats = {}; PASTV.forEach(v=>{ const a = Array.from({length:K},(_,i)=>val(v,i)); stats[v.id] = {m:mean(a), s:sd(a)+.05}; });
+  // ---- static VSN
+  const sv = STATV;
+  const sl = sv.map(v=> (SBASE[v.id] ?? 0.85) + (v.id==='sole_parent' && SCN[key].sole ? .45 : 0));
+  const sw = softmax(sl); const staticW = {}; STATV.forEach(v=>staticW[v.id]=0); sv.forEach((v,k)=>staticW[v.id]=sw[k]);
+  // ---- past VSN (weights per time step, conditioned on c_s via the scenario profile)
+  const pastW = [];
+  for(let i=0;i<K;i++){
+    const lg = PASTV.map(v=>{ const z = Math.min(3, Math.abs(val(v,i)-stats[v.id].m)/stats[v.id].s);
+      return (BASE[v.id] ?? varPrior(v.id)) + .8*z + (v.id==='tier_path'? .25*i/LB : 0); });
+    pastW.push(softmax(lg));
+  }
+  // ---- future VSN
+  const futW = [];
+  for(let h=1;h<=H;h++){
+    const mo = monthOf(h).m;
+    const lg = FUTV.map(v=>{
+      const x = knownAt(key, v.id, h, places);
+      return .25 + x * 1.35 + (v.id==='lease_months_remaining' ? .5*x : 0);
+    });
+    futW.push(softmax(lg));
+  }
+  // ---- event salience in the past (for attention)
+  const ev = []; for(let i=0;i<K;i++){ let s=0; OBSV.forEach(v=>{ if(i>0) s += Math.abs(S[v.id][i]-S[v.id][i-1]); }); s += i>0? Math.abs(S.tier_path[i]-S.tier_path[i-1])/25 : 0; ev.push(s); }
+  const evM = mean(ev), evS = sd(ev)+.01;
+  // ---- interpretable attention (head-averaged), causal mask: query t+h sees positions ≤ t+h
+  const attn = [];
+  for(let h=1;h<=H;h++){
+    const pos=[], sc=[];
+    for(let p=-11;p<=h;p++){
+      const lag = h-p;
+      let s = 1.5*Math.exp(-lag/5) + 1.2*Math.exp(-((lag-12)**2)/2.5) + .6*Math.exp(-((lag-24)**2)/3);
+      if(p<=0){ const z=(ev[p+LB]-evM)/evS; if(z>1.2) s += .55*Math.min(3,z); }
+      if(p>0 && SCN[key].lease===p) s += 1.4;
+      pos.push(p); sc.push(1.5*s);
+    }
+    attn.push({pos, w:softmax(sc)});
+  }
+  // ---- quantile forecasts
+  const yT = S.tier_path[K-1];
+  const drift = h => (key==='W188'? 1.4*Math.pow(.93,h) : key==='W174'? .85 : .35) * (1-.6*places);
+  const p50=[], p10=[], p90=[], c10=[], c90=[], qhat=[];
+  let acc = 0;
+  for(let h=1;h<=H;h++){
+    acc += drift(h);
+    const mo = monthOf(h).m, L = SCN[key].lease;
+    let m = yT + acc + ([5,6,7].includes(mo)? 2.2:0) - (mo===3? 1.8:0);
+    if(L && h>=L) m += (key==='W188'? 10 : 6)*(1-.55*places);
+    m = Math.max(0,Math.min(100,m));
+    const s = SCN[key].vol*(3.5 + 1.05*h);
+    const q = 2.2 + .3*h + (key==='W188'? 1.2:0);
+    p50.push(m); p10.push(Math.max(0,m-.95*s)); p90.push(Math.min(100,m+1.15*s));
+    qhat.push(q); c10.push(Math.max(0,m-.95*s-q)); c90.push(Math.min(100,m+1.15*s+q));
+  }
+  return { S, val, staticW, pastW, futW, attn, p50, p10, p90, c10, c90, qhat, yT };
+}
+const band = v => v>=TH.severe? 'severe' : v>=TH.risk? 'risk' : 'stable';
+const bandName = {stable:'Stable', risk:'At risk', severe:'Severe'};
+
+function decide(R, st){
+  const h = st.h, i = h-1;
+  const lo = st.cal? R.c10[i]:R.p10[i], hi = st.cal? R.c90[i]:R.p90[i], md = R.p50[i];
+  const width = hi-lo, cls = band(md), flag = hi >= TH.severe;
+  // learning-to-defer (illustrative): compare expected model error with expected caseworker error + consult cost
+  const eModel = width/3.29;                 // ≈ σ implied by a 90% interval
+  const eHuman = 6.5, cost = 1.5;            // from vignette study (assumed values)
+  const stakes = flag || cls==='severe';
+  const defer = (eModel > eHuman + cost) || stakes;
+  return { h, lo, hi, md, width, cls, flag, eModel, eHuman, cost, stakes, defer };
+}
+
+/* =========================================================
+   3. THREE.JS SCENE
+   ========================================================= */
+const el = document.getElementById('stage');
+const renderer = new THREE.WebGLRenderer({ antialias:true, alpha:true });
+renderer.setPixelRatio(Math.min(2, window.devicePixelRatio));
+el.prepend(renderer.domElement);
+const lr = new CSS2DRenderer({ element: document.getElementById('labels') });
+const scene = new THREE.Scene();
+scene.fog = new THREE.Fog(0x142736, 60, 120);
+const camera = new THREE.PerspectiveCamera(40, 1, .1, 400);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true; controls.dampingFactor = .08; controls.maxDistance = 110; controls.minDistance = 4;
+scene.add(new THREE.HemisphereLight(0xbfd4ff, 0x0b0f18, 1.05));
+const dl = new THREE.DirectionalLight(0xffffff, 1.3); dl.position.set(-12, 30, 20); scene.add(dl);
+const dl2 = new THREE.DirectionalLight(0x88aaff, .45); dl2.position.set(20, 8, -14); scene.add(dl2);
+const grid = new THREE.GridHelper(80, 80, 0x1d2a40, 0x131d2c); grid.position.y = -.35; scene.add(grid);
+
+// layer registry for focus/fade
+const L = {};
+const reg = (k) => (L[k] ??= { mats:[], labels:[], objs:[] });
+function M(k, color, op=1, extra={}){ const m = new THREE.MeshStandardMaterial({ color, transparent:true, opacity:op, roughness:.5, metalness:.12, ...extra }); m.userData.base = op; reg(k).mats.push(m); return m; }
+function LM(k, color, op=1, dashed=false){ const m = dashed ? new THREE.LineDashedMaterial({color, transparent:true, opacity:op, dashSize:.25, gapSize:.18}) : new THREE.LineBasicMaterial({ color, transparent:true, opacity:op }); m.userData.base = op; reg(k).mats.push(m); return m; }
+function label(k, html, cls, x, y, z, parent=scene){ const d = document.createElement('div'); d.className = 'l3 '+cls; d.innerHTML = html; const o = new CSS2DObject(d); o.position.set(x,y,z); parent.add(o); reg(k).labels.push(d); return o; }
+function box(k, w,h,d, color, op, x,y,z, extra){ const m = new THREE.Mesh(new THREE.BoxGeometry(w,h,d), M(k,color,op,extra)); m.position.set(x,y,z); scene.add(m); reg(k).objs.push(m); return m; }
+function tube(k, curve, r, color, op=.8, seg=40){ const m = new THREE.Mesh(new THREE.TubeGeometry(curve, seg, r, 6, false), M(k,color,op,{emissive:color, emissiveIntensity:.35})); scene.add(m); return m; }
+
+// ---- vertical layout (y levels)
+const Y = { in:0, vsn:2.4, ctx:5.6, lstm:6.6, enr:8.8, att:11.4, ff:13.6, out:15.6, dec:18.6 };
+const COLH = 2.4, OUTS = .062, XS = -18.2;    // stacked-weight column height; HII 0–100 → 6.2 units; static column x
+const ZOBS = r => .65 + r*.48, ZKN = r => -.65 - r*.48;
+const xMin = X(-11)-.4, xMax = X(12)+.4;
+
+/* ---------- Layer 0: inputs ---------- */
+const OBSROWS = [TARGET, ...OBSV];
+const inCount = K*OBSROWS.length + (K+H)*KNOWNV.length;
+const inMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(SP*.78, 1, .38), M('inputs', 0xffffff, .95), inCount);
+const inMeta = []; scene.add(inMesh);
+const stMesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1.15, 1, .62), M('static', 0xffffff, .95), STATV.length);
+scene.add(stMesh);
+const rowLabels = [];
+OBSROWS.forEach((v,r)=> rowLabels.push(label('inputs', v.nm + (v.core?' ●':''), 'row', xMin-.2, Y.in+.05, ZOBS(r))));
+KNOWNV.forEach((v,r)=> rowLabels.push(label('inputs', v.nm, 'row', xMin-.2, Y.in+.05, ZKN(r))));
+rowLabels.forEach(o=>{ o.element.style.transform='translateX(-50%)'; o.center.set(1,.5); });
+STATV.forEach((v,r)=>{ const o = label('static', v.nm, 'row', XS-.8, Y.in+.05, -2.9+r*.85); o.center.set(1,.5); rowLabels.push(o); });
+// time ruler
+const ruler = [];
+[-11,-8,-4,0,3,6,12].forEach(p=>{ ruler.push(label('inputs', (p===0?'t = ':'')+monthOf(p).s + (p>0?` (t+${p})`:p<0?` (t${p})`:''), 'row', X(p), -.3, ZOBS(OBSROWS.length)+.6)); });
+const originLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(X(.5),-.3,ZKN(KNOWNV.length)), new THREE.Vector3(X(.5),-.3,ZOBS(OBSROWS.length)+.3), new THREE.Vector3(X(.5),Y.out+6.4,ZOBS(OBSROWS.length)+.3)]), LM('inputs', 0x428fbf, .35));
+scene.add(originLine);
+
+/* ---------- Layer 1: variable selection (stacked weight columns) ---------- */
+const vsnPast = new THREE.InstancedMesh(new THREE.BoxGeometry(SP*.8, 1, .55), M('vsn', 0xffffff, .95), K*PASTV.length);
+const vsnFut  = new THREE.InstancedMesh(new THREE.BoxGeometry(SP*.8, 1, .55), M('vsn', 0xffffff, .95), H*FUTV.length);
+const vsnSt   = new THREE.InstancedMesh(new THREE.BoxGeometry(1.15, 1, .9), M('vsn', 0xffffff, .95), STATV.length);
+scene.add(vsnPast, vsnFut, vsnSt);
+const vsnPlate = box('vsn', xMax-xMin, .06, 1.3, 0x22314a, .55, (xMin+xMax)/2, Y.vsn-.08, 0);
+box('vsn', 1.6, .06, 1.3, 0x2a2350, .55, XS, Y.vsn-.08, 0);
+
+/* ---------- Layer 2: static covariate encoders → 4 context vectors ---------- */
+const CTX = [
+  { id:'cs', nm:'c<sub>s</sub> selection', z:-1.65, col:0xb39bff },
+  { id:'ce', nm:'c<sub>e</sub> enrichment', z:-.55, col:0xa58cf7 },
+  { id:'cc', nm:'c<sub>c</sub> cell state', z:.55, col:0x9479ee },
+  { id:'ch', nm:'c<sub>h</sub> hidden state', z:1.65, col:0x8468e3 },
+];
+box('static', 1.7, 1.4, 4.4, 0x2a2350, .35, XS, Y.ctx-.2, 0);
+label('static', '4 × GRN<br><small>static covariate encoders</small>', 'blk', XS, Y.ctx+.9, -2.6);
+CTX.forEach(c=>{ const s = new THREE.Mesh(new THREE.SphereGeometry(.26, 24, 16), M('static', c.col, 1, {emissive:c.col, emissiveIntensity:.5})); s.position.set(XS, Y.ctx, c.z); scene.add(s); c.mesh = s;
+  const o = label('static', c.nm, 'ctx', XS+.45, Y.ctx, c.z); o.center.set(0,.5); });
+// context routing tubes
+const ctxRoutes = {
+  cs: [ new THREE.CatmullRomCurve3([new THREE.Vector3(XS,Y.ctx,-1.65), new THREE.Vector3(XS+3,Y.ctx-1.4,-1.6), new THREE.Vector3(X(-30),Y.vsn+1.5,-.8)]),
+        new THREE.CatmullRomCurve3([new THREE.Vector3(XS,Y.ctx,-1.65), new THREE.Vector3(-4,Y.vsn+3.6,-1.8), new THREE.Vector3(X(6),Y.vsn+2.2,-.8)]) ],
+  ce: [ new THREE.CatmullRomCurve3([new THREE.Vector3(XS,Y.ctx,-.55), new THREE.Vector3(XS+3,Y.enr,-.9), new THREE.Vector3(X(-30),Y.enr,-.6)]) ],
+  cc: [ new THREE.CatmullRomCurve3([new THREE.Vector3(XS,Y.ctx,.55), new THREE.Vector3(XS+2.2,Y.lstm,.6), new THREE.Vector3(X(-11)-.2,Y.lstm,0)]) ],
+  ch: [ new THREE.CatmullRomCurve3([new THREE.Vector3(XS,Y.ctx,1.65), new THREE.Vector3(XS+2.2,Y.lstm+.2,1.4), new THREE.Vector3(X(-11)-.2,Y.lstm,0)]) ],
+};
+Object.entries(ctxRoutes).forEach(([k,arr])=> arr.forEach(c=> tube('static', c, .035, CTX.find(x=>x.id===k).col, .75)));
+
+/* ---------- Layer 3: LSTM encoder (12) / decoder (12) ---------- */
+for(let p=-11;p<=H;p++){
+  box('lstm', SP*.78, .55, .9, p<=0? 0x2b5f66 : 0x6a5426, .95, X(p), Y.lstm, 0);
+}
+scene.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(X(-11),Y.lstm,0), new THREE.Vector3(X(12),Y.lstm,0)]), LM('lstm', 0x9fb3cc, .8)));
+box('lstm', xMax-xMin, .05, 1.4, 0x22314a, .45, (xMin+xMax)/2, Y.lstm+.5, 0); // gate + add&norm plate
+label('lstm', 'Gate · Add &amp; Norm', 'row', xMax+.3, Y.lstm+.5, 0).center.set(0,.5);
+
+/* ---------- Layer 4: static enrichment GRN ---------- */
+for(let p=-11;p<=H;p++) box('enr', SP*.78, .42, .9, 0x4b3f80, .95, X(p), Y.enr, 0);
+
+/* ---------- Layer 5: interpretable multi-head attention ---------- */
+const qBoxes = [];
+for(let h=1;h<=H;h++) qBoxes.push(box('attn', SP*.78, .5, .9, 0x3a4f78, .95, X(h), Y.att, 0, {emissive:0x428fbf, emissiveIntensity:0}));
+box('attn', xMax-xMin, .05, 1.4, 0x22314a, .45, (xMin+xMax)/2, Y.att+.45, 0);
+label('attn', 'Gate · Add &amp; Norm', 'row', xMax+.3, Y.att+.45, 0).center.set(0,.5);
+let attnGroup = new THREE.Group(); scene.add(attnGroup);
+
+/* ---------- Layer 6: position-wise feed-forward GRN (decoder positions) ---------- */
+for(let h=1;h<=H;h++) box('ff', SP*.78, .5, .9, 0x2e4466, .95, X(h), Y.ff, 0);
+// gated skip connection from LSTM decoder output to final gate
+const skipPts = [new THREE.Vector3(X(12)+.55,Y.lstm+.5,0), new THREE.Vector3(X(12)+1.2,Y.lstm+.5,0), new THREE.Vector3(X(12)+1.2,Y.ff+.45,0), new THREE.Vector3(X(12)+.55,Y.ff+.45,0)];
+const skip = new THREE.Line(new THREE.BufferGeometry().setFromPoints(skipPts), LM('skip', 0x9fb3cc, .9, true)); skip.computeLineDistances(); scene.add(skip);
+label('skip', 'gated skip<br>(φ̃ → ψ̃)', 'row', X(12)+1.35, (Y.lstm+Y.ff)/2, 0).center.set(0,.5);
+box('ff', X(12)-X(1)+.5, .05, 1.4, 0x22314a, .45, (X(1)+X(12))/2, Y.ff+.45, 0);
+
+/* ---------- Layer 7: quantile output panel ---------- */
+const OUTW = xMax-xMin, OUTX = (xMin+xMax)/2;
+[[0,TH.risk,0x87aa3e],[TH.risk,TH.severe,0xd4a85c],[TH.severe,100,0xee2e27]].forEach(([a,b,c])=>{
+  const m = new THREE.Mesh(new THREE.PlaneGeometry(OUTW, (b-a)*OUTS), M('output', c, .1, {side:THREE.DoubleSide, depthWrite:false}));
+  m.position.set(OUTX, Y.out + (a+b)/2*OUTS, -.25); scene.add(m);
+});
+label('output', 'Severe ≥ '+TH.severe, 'row warn', xMax+.3, Y.out+(TH.severe+100)/2*OUTS, -.25).center.set(0,.5);
+label('output', 'At risk '+TH.risk+'–'+(TH.severe-1), 'row', xMax+.3, Y.out+(TH.risk+TH.severe)/2*OUTS, -.25).center.set(0,.5);
+label('output', 'Stable < '+TH.risk, 'row', xMax+.3, Y.out+TH.risk/2*OUTS, -.25).center.set(0,.5);
+[0,50,100].forEach(v=> label('output', String(v), 'row', xMin-.15, Y.out+v*OUTS, -.25).center.set(1,.5));
+let outGroup = new THREE.Group(); scene.add(outGroup);
+
+/* ---------- Layer 8: decision pipeline (P3 → P6) ---------- */
+const DX0 = X(12)+3.6, DY = Y.dec;
+const DEC = [
+  { id:'cqr',  nm:'P3 Conformal<br>calibration', sm:'subgroup coverage', x:DX0,     y:DY },
+  { id:'cls',  nm:'Risk class<br>&amp; flags', sm:'stable · at risk · severe', x:DX0+3.0, y:DY },
+  { id:'l2d',  nm:'P4 Learning<br>to defer', sm:'uncertainty × stakes', x:DX0+6.0, y:DY },
+  { id:'hum',  nm:'P5 Caseworker<br>review', sm:'override reasons logged', x:DX0+9.0, y:DY+1.5, col:0x7a5d1e },
+  { id:'mod',  nm:'Model<br>recommendation', sm:'reasons shown to staff', x:DX0+9.0, y:DY-1.5 },
+  { id:'alloc',nm:'P6 Fair<br>allocation', sm:'BART + integer prog.', x:DX0+12.0, y:DY },
+  { id:'fin',  nm:'Staff keep the<br>final decision', sm:'support plan', x:DX0+15.0, y:DY, col:0x7a5d1e },
+];
+DEC.forEach(d=>{ d.mesh = box('decision', 2.35, 1.15, .6, d.col ?? 0x26385a, .95, d.x, d.y, 0, {emissive:0xd4a85c, emissiveIntensity:0}); label('decision', d.nm+'<small>'+d.sm+'</small>', 'blk', d.x, d.y, .35); });
+const decLinks = [['cqr','cls'],['cls','l2d'],['l2d','hum'],['l2d','mod'],['hum','alloc'],['mod','alloc'],['alloc','fin']];
+const decTubes = {};
+decLinks.forEach(([a,b])=>{ const A = DEC.find(d=>d.id===a), B = DEC.find(d=>d.id===b);
+  const c = new THREE.LineCurve3(new THREE.Vector3(A.x+1.18,A.y,0), new THREE.Vector3(B.x-1.18,B.y,0));
+  decTubes[a+'-'+b] = { curve:c, mesh: tube('decision', c, .05, 0x8aa0c0, .7, 8) }; });
+// feed from output panel into calibration
+const feed = new THREE.CatmullRomCurve3([new THREE.Vector3(X(12)+.3, Y.out+3, 0), new THREE.Vector3(X(12)+1.8, Y.out+3.2, 0), new THREE.Vector3(DX0-1.18, DY, 0)]);
+tube('decision', feed, .05, 0x8aa0c0, .7);
+// P7 monitoring loop back to the model
+const loop = new THREE.CatmullRomCurve3([new THREE.Vector3(DX0+15, DY-.6, 0), new THREE.Vector3(DX0+15.5, Y.lstm-1.2, 0), new THREE.Vector3(DX0+4, Y.lstm-1.8, 0), new THREE.Vector3(X(12)+2.0, Y.enr, 0)]);
+const loopLine = new THREE.Line(new THREE.BufferGeometry().setFromPoints(loop.getPoints(60)), LM('decision', 0x9fb3cc, .6, true)); loopLine.computeLineDistances(); scene.add(loopLine);
+label('decision', 'P7 monitor outcomes, overrides, coverage, fairness, drift → recalibrate &amp; retrain', 'row', DX0+8, Y.lstm-1.75, 0);
+label('decision', 'Governance across all stages: Māori data sovereignty &amp; Te Tiriti · privacy · ethics approval · human accountability', 'row', DX0+7.5, DY+2.9, 0);
+
+/* ---------- Layer titles (left margin) ---------- */
+const TITLES = [
+  ['inputs', Y.in,  'Inputs  χ<sub>t</sub><small>observed z · known x · past y</small>'],
+  ['vsn',    Y.vsn+1.2, 'Variable selection networks<small>softmax weights v<sub>χt</sub> per month</small>'],
+  ['lstm',   Y.lstm,'LSTM encoder → decoder<small>t−11…t → t+1…t+12</small>'],
+  ['enr',    Y.enr, 'Static enrichment GRN<small>θ(t,n) = GRN(φ̃, c<sub>e</sub>)</small>'],
+  ['attn',   Y.att, 'Masked interpretable<br>multi-head attention<small>shared values, averaged heads</small>'],
+  ['ff',     Y.ff,  'Position-wise GRN<small>ψ(t,n), gated skip</small>'],
+  ['output', Y.out+3.1, 'Output head<small>Housing Horizon: five tier probabilities · scene: quantile bands</small>'],
+];
+TITLES.forEach(([k,y,t])=>{ const o = label(k, t, 'layer', xMin-6.2, y, 0); o.center.set(1,.5); });
+label('static', 'Static covariates  s<small>one vector per whānau at origin</small>', 'layer', XS, Y.in-1.0, 3.1);
+label('decision', 'Decision layer (Figure 1)<small>human-in-the-loop</small>', 'layer', DX0+7.5, DY+4.1, 0);
+
+/* =========================================================
+   4. DATA-DRIVEN UPDATES
+   ========================================================= */
+const st = { scn:'W050', h:6, places:0, cal:true, flow:true, rows:true, sel:null, stage:0 };
+let R = compute(st);
+const dummy = new THREE.Object3D(), tmpC = new THREE.Color();
+function dimC(v){ return (st.sel==null || st.sel===v.i) ? v.col : tmpC.copy(v.col).multiplyScalar(.22); }
+
+function updateInputs(){
+  let k = 0; inMeta.length = 0;
+  OBSROWS.forEach((v,r)=>{ for(let i=0;i<K;i++){ const x = R.val(v,i); const hgt = .06 + x*1.05;
+    dummy.position.set(X(i-11), Y.in + hgt/2 - .3, ZOBS(r)); dummy.scale.set(1,hgt,1); dummy.updateMatrix(); inMesh.setMatrixAt(k, dummy.matrix); inMesh.setColorAt(k, dimC(v)); inMeta[k]={v,p:i-11,x}; k++; } });
+  KNOWNV.forEach((v,r)=>{ for(let p=-11;p<=H;p++){ const x = knownAt(st.scn, v.id, p, st.places); const hgt = .06 + x*1.05;
+    dummy.position.set(X(p), Y.in + hgt/2 - .3, ZKN(r)); dummy.scale.set(1,hgt,1); dummy.updateMatrix(); inMesh.setMatrixAt(k, dummy.matrix);
+    const c = dimC(v); inMesh.setColorAt(k, p>0? tmpC.copy(c).lerp(new THREE.Color(0xffffff), .12) : c); inMeta[k]={v,p,x}; k++; } });
+  inMesh.instanceMatrix.needsUpdate = true; inMesh.instanceColor.needsUpdate = true;
+  // static blocks (height = salience proxy, fixed)
+  STATV.forEach((v,r)=>{ const hgt = .55;
+    dummy.position.set(XS, Y.in + hgt/2 - .3, -2.9 + r*.85); dummy.scale.set(1,hgt,1); dummy.updateMatrix(); stMesh.setMatrixAt(r, dummy.matrix);
+    stMesh.setColorAt(r, dimC(v)); });
+  stMesh.instanceMatrix.needsUpdate = true; stMesh.instanceColor.needsUpdate = true;
+}
+function updateVSN(){
+  let k=0;
+  for(let i=0;i<K;i++){ let y0 = Y.vsn; PASTV.forEach((v,j)=>{ const w = R.pastW[i][j], hgt = Math.max(.002, w*COLH);
+    dummy.position.set(X(i-11), y0 + hgt/2, 0); dummy.scale.set(1,hgt,1); dummy.updateMatrix(); vsnPast.setMatrixAt(k, dummy.matrix); vsnPast.setColorAt(k, dimC(v)); y0 += hgt; k++; }); }
+  vsnPast.instanceMatrix.needsUpdate = true; vsnPast.instanceColor.needsUpdate = true;
+  k=0;
+  for(let h=0;h<H;h++){ let y0 = Y.vsn; FUTV.forEach((v,j)=>{ const w = R.futW[h][j], hgt = Math.max(.002, w*COLH);
+    dummy.position.set(X(h+1), y0 + hgt/2, 0); dummy.scale.set(1,hgt,1); dummy.updateMatrix(); vsnFut.setMatrixAt(k, dummy.matrix); vsnFut.setColorAt(k, dimC(v)); y0 += hgt; k++; }); }
+  vsnFut.instanceMatrix.needsUpdate = true; vsnFut.instanceColor.needsUpdate = true;
+  let y0 = Y.vsn;
+  STATV.forEach((v,j)=>{ const w = R.staticW[v.id], hgt = Math.max(.002, w*COLH);
+    dummy.position.set(XS, y0 + hgt/2, 0); dummy.scale.set(1,hgt,1); dummy.updateMatrix(); vsnSt.setMatrixAt(j, dummy.matrix); vsnSt.setColorAt(j, dimC(v)); y0 += hgt; });
+  vsnSt.instanceMatrix.needsUpdate = true; vsnSt.instanceColor.needsUpdate = true;
+}
+function disposeGroup(g){ g.traverse(o=>{ if(o.geometry) o.geometry.dispose(); }); scene.remove(g); }
+function updateAttention(){
+  disposeGroup(attnGroup); attnGroup = new THREE.Group(); scene.add(attnGroup);
+  const A = R.attn[st.h-1], wmax = Math.max(...A.w);
+  const mat = L.attn.mats; // reuse fade
+  A.pos.forEach((p,j)=>{
+    const w = A.w[j] / wmax; if(w < .04) return;
+    const a = new THREE.Vector3(X(p), Y.enr+.22, 0), b = new THREE.Vector3(X(st.h), Y.att-.26, 0);
+    const mid = a.clone().lerp(b,.5); mid.y += .6 + Math.abs(p-st.h)*.035; mid.z = .9 + Math.abs(p-st.h)*.05;
+    const c = new THREE.QuadraticBezierCurve3(a, mid, b);
+    const col = p<=0 ? new THREE.Color(0x428fbf) : new THREE.Color(0xd4a85c);
+    const m = new THREE.MeshStandardMaterial({ color:col, emissive:col, emissiveIntensity:.6, transparent:true, opacity:.25+.7*w });
+    m.userData.base = m.opacity; m.userData.temp = true;
+    const t = new THREE.Mesh(new THREE.TubeGeometry(c, 24, .012 + .06*w, 5, false), m); attnGroup.add(t);
+  });
+  // masked (future) positions shown as faint ticks
+  for(let p=st.h+1;p<=H;p++){ const m = new THREE.Mesh(new THREE.BoxGeometry(SP*.5,.04,.6), new THREE.MeshBasicMaterial({color:0x5a2a2a, transparent:true, opacity:.8})); m.position.set(X(p), Y.enr+.3, 0); attnGroup.add(m); }
+  qBoxes.forEach((b,i)=>{ b.material.emissiveIntensity = (i===st.h-1)? .9 : 0; });
+  applyFocusTo(attnGroup);
+}
+function updateOutput(){
+  disposeGroup(outGroup); outGroup = new THREE.Group(); scene.add(outGroup);
+  const yy = v => Y.out + v*OUTS;
+  // past y
+  const pts = R.S.tier_path.map((v,i)=> new THREE.Vector3(X(i-11), yy(v), 0));
+  outGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({color:0x6aa8cf})));
+  pts.forEach(p=>{ const s = new THREE.Mesh(new THREE.SphereGeometry(.045,8,6), new THREE.MeshBasicMaterial({color:0x6aa8cf})); s.position.copy(p); outGroup.add(s); });
+  // ribbons
+  const ribbon = (lo, hi, col, op, z) => {
+    const g = new THREE.BufferGeometry(), v = [], idx = [];
+    const xs = [0,...Array.from({length:H},(_,i)=>i+1)], los = [R.yT, ...lo], his = [R.yT, ...hi];
+    xs.forEach((p,i)=>{ v.push(X(p), yy(los[i]), z, X(p), yy(his[i]), z); if(i>0){ const a=(i-1)*2; idx.push(a,a+1,a+2, a+1,a+3,a+2); } });
+    g.setAttribute('position', new THREE.Float32BufferAttribute(v,3)); g.setIndex(idx);
+    const m = new THREE.MeshBasicMaterial({color:col, transparent:true, opacity:op, side:THREE.DoubleSide, depthWrite:false});
+    outGroup.add(new THREE.Mesh(g, m));
+  };
+  if(st.cal) ribbon(R.c10, R.c90, 0x428fbf, .16, -.02);
+  ribbon(R.p10, R.p90, 0x428fbf, .42, 0);
+  const line = (arr, col, dash) => { const p = [new THREE.Vector3(X(0), yy(R.yT), .02), ...arr.map((v,i)=>new THREE.Vector3(X(i+1), yy(v), .02))];
+    const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(p), dash? new THREE.LineDashedMaterial({color:col, dashSize:.12, gapSize:.08}) : new THREE.LineBasicMaterial({color:col})); if(dash) l.computeLineDistances(); outGroup.add(l); };
+  line(R.p50, 0xffffff); line(R.p10, 0x6aa8cf, true); line(R.p90, 0x6aa8cf, true);
+  if(st.cal){ line(R.c90, 0xc9dcff, true); line(R.c10, 0xc9dcff, true); }
+  // horizon marker + P90 severe crossing flags
+  const hx = X(st.h);
+  outGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(hx, Y.out-.1, .05), new THREE.Vector3(hx, Y.out+100*OUTS+.1, .05)]), new THREE.LineBasicMaterial({color:0xd4a85c})));
+  const hiArr = st.cal? R.c90 : R.p90;
+  hiArr.forEach((v,i)=>{ if(v>=TH.severe){ const f = new THREE.Mesh(new THREE.ConeGeometry(.09,.22,4), new THREE.MeshBasicMaterial({color:0xee2e27})); f.position.set(X(i+1), yy(v)+.2, .05); f.rotation.x = Math.PI; outGroup.add(f); } });
+  [3,6,12].forEach(h=>{ const s = new THREE.Mesh(new THREE.SphereGeometry(.09,12,8), new THREE.MeshBasicMaterial({color:0xffffff})); s.position.set(X(h), yy(R.p50[h-1]), .05); outGroup.add(s); });
+  applyFocusTo(outGroup);
+}
+function updateDecision(){
+  const D = decide(R, st);
+  const on = id => ({ cqr:1, cls:1, l2d:1, alloc:1, fin:1, hum: D.defer?1:0, mod: D.defer?0:1 })[id];
+  DEC.forEach(d=>{ d.mesh.material.emissiveIntensity = on(d.id)? (d.id==='hum'?.35:.12) : 0; d.mesh.material.userData.base = on(d.id)? .95 : .35; });
+  Object.entries(decTubes).forEach(([k,t])=>{ const off = (k==='l2d-hum'||k==='hum-alloc')? !D.defer : (k==='l2d-mod'||k==='mod-alloc')? D.defer : false;
+    t.mesh.material.userData.base = off? .12 : .8; t.mesh.material.color.set(off? 0x55657c : (D.defer && k.includes('hum'))? 0xd4a85c : 0x428fbf); t.mesh.material.emissive.copy(t.mesh.material.color); });
+  return D;
+}
+function refresh(full=true){
+  R = compute(st);
+  updateInputs(); updateVSN(); updateAttention(); updateOutput(); updateDecision();
+  applyFocus(); buildFlows(); renderPanels();
+}
+
+/* =========================================================
+   5. STAGES (guided walkthrough)
+   ========================================================= */
+const ALL = ['inputs','static','vsn','lstm','enr','attn','ff','skip','output','decision'];
+const V3 = (x,y,z)=>new THREE.Vector3(x,y,z);
+const STAGES = [
+ { t:'Overview: input → TFT → decision', g:'Figure 1 + Figure 2', focus:ALL, cam:[V3(2,16,44), V3(1,10,0)] },
+ { t:'Inputs and embeddings', g:'Section B · model inputs', focus:['inputs','static'], cam:[V3(-6,9,17), V3(-6,.4,0)] },
+ { t:'Static covariate encoders', g:'c_s · c_e · c_c · c_h', focus:['static','vsn'], cam:[V3(-26,7,11), V3(-17,3.2,0)] },
+ { t:'Variable selection networks', g:'how weightage is assigned', focus:['inputs','vsn','static'], cam:[V3(-5,7,15), V3(-5,2.6,0)] },
+ { t:'Gated residual network', g:'the building block', focus:['vsn','static','enr','ff'], cam:[V3(-4,8,20), V3(-4,5,0)] },
+ { t:'LSTM encoder–decoder', g:'local temporal patterns', focus:['vsn','lstm','static'], cam:[V3(-5,9,14), V3(-5,6,0)] },
+ { t:'Static enrichment', g:'whānau context into time', focus:['lstm','enr','static'], cam:[V3(-6,11,14), V3(-6,8,0)] },
+ { t:'Interpretable attention', g:'which past months matter', focus:['enr','attn'], cam:[V3(-3,13,14), V3(-4,10,0)] },
+ { t:'Feed-forward and gated skip', g:'final temporal processing', focus:['attn','ff','skip','lstm'], cam:[V3(5,13,13), V3(3,10.5,0)] },
+ { t:'Quantile forecasts', g:'P10 · P50 · P90 at 3, 6, 12 m', focus:['ff','output'], cam:[V3(-4,18.5,15), V3(-4,18,0)] },
+ { t:'Calibration and risk class', g:'P3 conformal · flags', focus:['output','decision'], cam:[V3(10,20,20), V3(9,18.4,0)] },
+ { t:'Learning to defer and decision', g:'P4–P6 · staff decide', focus:['decision'], cam:[V3(20,19,18), V3(18,17.5,0)] },
+];
+const stagesEl = document.getElementById('stages');
+STAGES.forEach((s,i)=>{ const li = document.createElement('li'); li.innerHTML = `<span class="n">${String(i).padStart(2,'0')}</span><span>${s.t}<span class="grp">${s.g}</span></span>`; li.onclick=()=>goStage(i); stagesEl.appendChild(li); });
+
+let tween = null;
+function goStage(i, instant=false){
+  st.stage = i; [...stagesEl.children].forEach((li,k)=>li.classList.toggle('on', k===i));
+  document.getElementById('pos').textContent = `${i} / ${STAGES.length-1}`;
+  const [p,t] = STAGES[i].cam;
+  if(instant){ camera.position.copy(p); controls.target.copy(t); }
+  else tween = { p0:camera.position.clone(), t0:controls.target.clone(), p1:p.clone(), t1:t.clone(), s:performance.now(), d:1300 };
+  applyFocus(); buildFlows(); renderPanels();
+}
+function focusSet(){ return STAGES[st.stage].focus; }
+function fadeMat(m, f){ if(m.userData.base==null) m.userData.base = m.opacity; m.opacity = m.userData.base * f; m.visible = m.opacity > .01; }
+function applyFocus(){
+  const F = focusSet();
+  Object.entries(L).forEach(([k,o])=>{ const f = F.includes(k)? 1 : .1; o.mats.forEach(m=>fadeMat(m,f)); o.labels.forEach(d=>d.style.opacity = F.includes(k)? 1 : .14); });
+  applyFocusTo(attnGroup, 'attn'); applyFocusTo(outGroup, 'output');
+  rowLabels.forEach(o=>o.visible = st.rows);
+}
+function applyFocusTo(g, k){ k = k || (g===attnGroup?'attn':'output'); const f = focusSet().includes(k)? 1 : .08;
+  g.traverse(o=>{ if(o.material){ if(o.material.userData.base==null) o.material.userData.base = o.material.opacity; fadeMat(o.material, f); o.material.transparent = true; } }); }
+
+/* =========================================================
+   6. PARTICLE DATA FLOW
+   ========================================================= */
+const NP = 420;
+const pGeo = new THREE.BufferGeometry();
+const pPos = new Float32Array(NP*3), pCol = new Float32Array(NP*3);
+pGeo.setAttribute('position', new THREE.BufferAttribute(pPos,3)); pGeo.setAttribute('color', new THREE.BufferAttribute(pCol,3));
+const pMat = new THREE.PointsMaterial({ size:.13, vertexColors:true, transparent:true, opacity:.95, blending:THREE.AdditiveBlending, depthWrite:false });
+const points = new THREE.Points(pGeo, pMat); scene.add(points);
+let flows = [], parts = [];
+function addFlow(curve, col, n=1, speed=.35){ flows.push({curve, col:new THREE.Color(col), n, speed}); }
+function vline(x,y0,y1,z0=0,z1=0){ return new THREE.LineCurve3(V3(x,y0,z0), V3(x,y1,z1)); }
+function buildFlows(){
+  flows = []; const k = STAGES[st.stage].t, s = st.stage;
+  const sel = st.sel!=null ? VARS[st.sel] : null;
+  const rows = (sel && sel.g!=='static') ? [sel] : [...OBSROWS, ...KNOWNV];
+  const zOf = v => v.g==='known'? ZKN(KNOWNV.indexOf(v)) : ZOBS(OBSROWS.indexOf(v));
+  if(s===0 || s===1 || s===3){
+    rows.forEach(v=>{ const ps = v.g==='known'? [-30,-18,-6,0,3,7,11] : [-33,-24,-15,-6,-1];
+      ps.forEach(p=> addFlow(new THREE.CatmullRomCurve3([V3(X(p),Y.in+.4,zOf(v)), V3(X(p),Y.in+1.4,zOf(v)*.4), V3(X(p),Y.vsn+.3,0)]), v.col, 1, .45)); });
+  }
+  if(s===0 || s===2 || s===3){ STATV.forEach((v,r)=>{ addFlow(new THREE.CatmullRomCurve3([V3(XS,Y.in+.3,-2.9+r*.85), V3(XS,Y.in+1.4,(-2.9+r*.85)*.5), V3(XS,Y.vsn+.3,0)]), v.col, 1, .4); });
+    addFlow(vline(XS,Y.vsn+1.4,Y.ctx-.2,0,0), 0xb39bff, 3, .5);
+    Object.entries(ctxRoutes).forEach(([c,arr])=>arr.forEach(cv=>addFlow(cv, CTX.find(x=>x.id===c).col, 3, .35))); }
+  if(s===0 || s===4 || s===5){ for(let p=-11;p<=H;p+=3) addFlow(vline(X(p), Y.vsn+COLH*.6, Y.lstm-.3), p<=0? 0x87aa3e:0xd4a85c, 1, .5);
+    addFlow(new THREE.LineCurve3(V3(X(-11),Y.lstm,0), V3(X(12),Y.lstm,0)), 0x9fe3d6, 8, .18); }
+  if(s===0 || s===4 || s===6){ for(let p=-11;p<=H;p+=3) addFlow(vline(X(p), Y.lstm+.3, Y.enr-.2), 0xa58cf7, 1, .55); addFlow(ctxRoutes.ce[0], 0xa58cf7, 4, .4); }
+  if(s===0 || s===7){ const A = R.attn[st.h-1], wmax = Math.max(...A.w);
+    A.pos.forEach((p,j)=>{ const w = A.w[j]/wmax; if(w<.15) return; const a = V3(X(p),Y.enr+.22,0), b = V3(X(st.h),Y.att-.26,0); const mid = a.clone().lerp(b,.5); mid.y += .6+Math.abs(p-st.h)*.035; mid.z = .9+Math.abs(p-st.h)*.05;
+      addFlow(new THREE.QuadraticBezierCurve3(a,mid,b), p<=0?0x428fbf:0xd4a85c, Math.max(1,Math.round(w*4)), .4); }); }
+  if(s===0 || s===8){ for(let h=1;h<=H;h++) addFlow(vline(X(h), Y.att+.3, Y.ff-.3), 0x428fbf, 1, .5); addFlow(new THREE.CatmullRomCurve3(skipPts), 0xcfd8e6, 5, .3); }
+  if(s===0 || s===9){ for(let h=1;h<=H;h++) addFlow(vline(X(h), Y.ff+.3, Y.out + R.p50[h-1]*OUTS), 0xffffff, 1, .5); }
+  if(s===0 || s>=10){ const D = decide(R, st); addFlow(feed, 0x428fbf, 5, .35);
+    Object.entries(decTubes).forEach(([k,t])=>{ const off = (k==='l2d-hum'||k==='hum-alloc')? !D.defer : (k==='l2d-mod'||k==='mod-alloc')? D.defer : false; if(!off) addFlow(t.curve, D.defer&&k.includes('hum')? 0xd4a85c:0x428fbf, 3, .55); });
+    addFlow(loop, 0x9fb3cc, 4, .2); }
+  // allocate particles proportional to n
+  const tot = flows.reduce((a,f)=>a+f.n,0) || 1; parts = [];
+  for(let i=0;i<NP;i++){ let r = Math.random()*tot, f = flows[0]; for(const fl of flows){ r -= fl.n; if(r<=0){ f=fl; break; } } parts.push({ f, o:Math.random() }); }
+  parts.forEach((p,i)=>{ if(!p.f) return; pCol[i*3]=p.f.col.r; pCol[i*3+1]=p.f.col.g; pCol[i*3+2]=p.f.col.b; });
+  pGeo.attributes.color.needsUpdate = true;
+}
+const tmpV = new THREE.Vector3();
+function stepParticles(t){
+  points.visible = st.flow && flows.length>0;
+  if(!points.visible) return;
+  parts.forEach((p,i)=>{ if(!p.f){ pPos[i*3+1] = -999; return; } const u = (p.o + t*p.f.speed*.001) % 1; p.f.curve.getPoint(u, tmpV); pPos[i*3]=tmpV.x; pPos[i*3+1]=tmpV.y; pPos[i*3+2]=tmpV.z; });
+  pGeo.attributes.position.needsUpdate = true;
+}
+
+/* =========================================================
+   7. EXPLANATION PANELS
+   ========================================================= */
+const pct = x => (x*100).toFixed(1)+'%';
+const f1 = x => x.toFixed(1);
+const fmtSel = () => st.sel!=null ? VARS[st.sel] : null;
+const STUDY = (h, items) => `<div class="study"><h4>${h}</h4><ul>${items.map(i=>`<li>${i}</li>`).join('')}</ul></div>`;
+const GRN_SVG = `<svg viewBox="0 0 360 250" width="100%" style="margin:6px 0">
+<defs><marker id="ar" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0,0 L7,3.5 L0,7 z" fill="#8aa0c0"/></marker></defs>
+<g font-size="10.5" fill="#d9e4f4">
+<rect x="20" y="214" width="70" height="24" rx="4" fill="#1b2840" stroke="#3a5070"/><text x="55" y="230" text-anchor="middle">input a</text>
+<rect x="110" y="214" width="96" height="24" rx="4" fill="#243d51" stroke="#428FBF"/><text x="158" y="230" text-anchor="middle">context c (opt.)</text>
+<rect x="40" y="168" width="150" height="26" rx="4" fill="#1e3d51" stroke="#428FBF"/><text x="115" y="185" text-anchor="middle">Dense W₂a + W₃c + b₂</text>
+<rect x="40" y="132" width="150" height="24" rx="4" fill="#1e3d51" stroke="#428FBF"/><text x="115" y="148" text-anchor="middle">ELU  → η₂</text>
+<rect x="40" y="98" width="150" height="24" rx="4" fill="#1e3d51" stroke="#428FBF"/><text x="115" y="114" text-anchor="middle">Dense W₁η₂ + b₁ → η₁</text>
+<rect x="40" y="62" width="150" height="26" rx="4" fill="#3d3520" stroke="#d4a85c"/><text x="115" y="79" text-anchor="middle">GLU: σ(W₄η₁+b₄) ⊙ (W₅η₁+b₅)</text>
+<rect x="40" y="22" width="150" height="26" rx="4" fill="#2a4420" stroke="#87AA3E"/><text x="115" y="39" text-anchor="middle">Add &amp; LayerNorm</text>
+<path d="M55 214 V196" stroke="#8aa0c0" marker-end="url(#ar)"/><path d="M158 214 V196" stroke="#8aa0c0" marker-end="url(#ar)"/>
+<path d="M115 168 V158" stroke="#8aa0c0" marker-end="url(#ar)"/><path d="M115 132 V124" stroke="#8aa0c0" marker-end="url(#ar)"/><path d="M115 98 V90" stroke="#8aa0c0" marker-end="url(#ar)"/><path d="M115 62 V50" stroke="#8aa0c0" marker-end="url(#ar)"/>
+<path d="M22 226 H10 V35 H38" stroke="#8aa0c0" fill="none" stroke-dasharray="4 3" marker-end="url(#ar)"/>
+<text x="14" y="128" transform="rotate(-90 14 128)" fill="#8aa0c0" font-size="9.5">residual skip</text>
+<path d="M115 22 V8" stroke="#8aa0c0" marker-end="url(#ar)"/><text x="122" y="12" fill="#a9b6ca">GRN(a, c)</text>
+<g fill="#a9b6ca" font-size="9.5"><text x="206" y="74">gate ≈ 0 → layer switched off:</text><text x="206" y="87">the block passes a through</text><text x="206" y="100">unchanged (skip). Useful for</text><text x="206" y="113">noisy, small whānau panels.</text></g>
+</g></svg>`;
+
+function explainHTML(){
+  const s = st.stage, D = decide(R, st), scn = SCN[st.scn];
+  const top = (arr, names, n=3) => arr.map((w,i)=>[w,names[i]]).sort((a,b)=>b[0]-a[0]).slice(0,n).map(([w,v])=>`<b>${v.nm}</b> (${pct(w)})`).join(', ');
+  const avgPast = PASTV.map((v,j)=> mean(R.pastW.map(r=>r[j])));
+  const avgFut  = FUTV.map((v,j)=> mean(R.futW.map(r=>r[j])));
+  const stW = STATV.map(v=>R.staticW[v.id]);
+  const kick = `<div class="kicker">Stage ${String(s).padStart(2,'0')} · ${STAGES[s].g}</div><h2>${STAGES[s].t}</h2>`;
+  switch(s){
+  case 0: return kick + `<p>The 3D scene stacks the Temporal Fusion Transformer (TFT) from the bottom up, exactly as data moves through it. Every monthly record for a whānau enters at the floor. <b>Variable selection networks</b> weight each of the <b>35</b> model inputs. An <b>LSTM encoder–decoder</b> reads the past 12 months and rolls into the next 12. <b>Static enrichment</b> and <b>interpretable attention</b> link future months to the past months that matter. In <b>Housing Horizon</b> the head is <b>five housing-stability tiers</b> (macro-F1 at six months on 200 held-out whānau). This walk-through still uses a continuous index band in the output stack to teach quantile and calibration ideas from the paper.</p>
+  <div class="eq">P(tier | τ, y<sub>t−k:t</sub>, z<sub>t−k:t</sub>, x<sub>t−k:t+τ</sub>, s) <span class="c">Housing Horizon · k = 12 · τ ∈ 1…12 (headline 3, 6, 12)</span></div>
+  ${STUDY('In this study', ['Unit: one whānau-month in Auckland; forecast origin t (here Dec 2025 in the dashboard).', 'Target: five-tier stability (severe → stable). The workbook lists 50 fields; 35 are model inputs after governance and outcome routing.', 'Housing Horizon trains on the workbook synthetic panel: 500 whānau, split 240 fit / 60 validation / 200 held-out test (seed 42, inner seed 43).', 'd<sub>model</sub> = 32, four heads, dropout 0.1 on the published seed-42 weights.', 'Ethnicity is audit-only on the dashboard; major event context is not a predictor.'])}
+  <p><b>${scn.name}:</b> ${scn.desc}</p>`;
+  case 1: return kick + `<p>The TFT accepts three kinds of input, each with its own path. <b>Observed inputs z</b> (teal) and past target values <b>y</b> (blue) are only known up to month t. <b>Known-ahead inputs x</b> (amber) are known for both the past and the 12 future months. <b>Static covariates s</b> (violet, left) are fixed for each whānau at the forecast origin. Cube height shows the scaled value in each month.</p>
+  <p>Before anything else, every variable j is turned into a vector of the same width d<sub>model</sub>: categorical inputs through a learned <b>entity embedding</b>, continuous inputs through a <b>linear transformation</b>.</p>
+  <div class="eq">ξ<sub>t</sub><sup>(j)</sup> = W<sup>(j)</sup> χ<sub>t</sub><sup>(j)</sup> + b<sup>(j)</sup> <span class="c">(continuous)</span><br>ξ<sub>t</sub><sup>(j)</sup> = Emb<sup>(j)</sup>[ χ<sub>t</sub><sup>(j)</sup> ] <span class="c">(categorical)</span><br>Ξ<sub>t</sub> = [ ξ<sub>t</sub><sup>(1)T</sup>, …, ξ<sub>t</sub><sup>(m<sub>χ</sub>)T</sup> ]<sup>T</sup></div>
+  ${STUDY('Core study parameters (● in the scene)', ['Income, benefit status · spending, debts and arrears · gambling spend · family size · justice events (observed).', 'Home area: local board (static).', 'Known-ahead values are plans or calendars only. A forecast of income is never used as a future input: it would leak or add error.', 'Gambling and justice events are sensitive inputs, tested by removing them and comparing accuracy and fairness.'])}`;
+  case 2: return kick + `<p>Static covariates pass through their own variable selection network and are then encoded by <b>four separate GRNs</b> into four context vectors. Each context vector conditions a different part of the network, which is how fixed whānau and area characteristics shape the whole forecast without being repeated in every month.</p>
+  <div class="eq">ζ = Σ<sub>j</sub> v<sub>s</sub><sup>(j)</sup> ζ̃<sup>(j)</sup>, &nbsp; v<sub>s</sub> = Softmax( GRN<sub>v<sub>s</sub></sub>( Ξ<sub>s</sub> ) )<br>c<sub>s</sub> = GRN<sub>c<sub>s</sub></sub>(ζ) <span class="c">→ temporal variable selection</span><br>c<sub>e</sub> = GRN<sub>c<sub>e</sub></sub>(ζ) <span class="c">→ static enrichment</span><br>c<sub>c</sub>, c<sub>h</sub> = GRN(ζ) <span class="c">→ LSTM initial cell and hidden state</span></div>
+  <p>Current static weights for ${scn.name}: ${top(stW, STATV)}.</p>
+  ${STUDY('Governance in this layer', ['Ethnicity is audit-only in Housing Horizon and never enters the static VSN.', '“Published TFT” in the right column lists the eleven static fields and their fitted weights from this portal bundle.'])}`;
+  case 3: return kick + `<p>This is where <b>weightage</b> is assigned. At every month t, a GRN reads the full flattened input vector Ξ<sub>t</sub> together with the static context c<sub>s</sub>, and a softmax produces one weight per variable, summing to 1. In parallel, each variable is processed by its own GRN. The selected input is the weighted sum. The stacked columns show these weights month by month: tall segments are the variables the model leans on at that time.</p>
+  <div class="eq">v<sub>χt</sub> = Softmax( GRN<sub>v<sub>χ</sub></sub>( Ξ<sub>t</sub>, c<sub>s</sub> ) )<br>ξ̃<sub>t</sub><sup>(j)</sup> = GRN<sub>ξ̃(j)</sub>( ξ<sub>t</sub><sup>(j)</sup> )<br>ξ̃<sub>t</sub> = Σ<sub>j</sub> v<sub>χt</sub><sup>(j)</sup> ξ̃<sub>t</sub><sup>(j)</sup></div>
+  <p>Separate networks are used for the past window (sees y, z and x) and the future window (sees x only). Averaged over the 12 months, the largest past weights for ${scn.name} are ${top(avgPast, PASTV)}. In the future window: ${top(avgFut, FUTV, 2)}.</p>
+  ${STUDY('How to read it', ['Weights rise when a variable moves away from its usual level (for example housing cost burden or rent arrears).', 'The “Published TFT” card lists the same weights as the main dashboard seed-42 bundle.', 'Click a variable to trace it from the floor to its weight column.'])}`;
+  case 4: return kick + `<p>Almost every box in the scene is a <b>gated residual network (GRN)</b>. It applies a small non-linear transformation, then a <b>gated linear unit (GLU)</b> decides how much of that transformation to keep. If the gate closes, the block simply passes its input through the residual connection. This lets the TFT switch off layers it does not need, which suits the project's noisy and fairly small samples.</p>
+  ${GRN_SVG}
+  <div class="eq">η<sub>2</sub> = ELU( W<sub>2</sub>a + W<sub>3</sub>c + b<sub>2</sub> )<br>η<sub>1</sub> = W<sub>1</sub>η<sub>2</sub> + b<sub>1</sub><br>GRN(a, c) = LayerNorm( a + GLU(η<sub>1</sub>) )<br>GLU(γ) = σ( W<sub>4</sub>γ + b<sub>4</sub> ) ⊙ ( W<sub>5</sub>γ + b<sub>5</sub> )</div>
+  ${STUDY('Where GRNs appear here', ['Per-variable processing and the weight network in every VSN.', 'The four static covariate encoders.', 'Static enrichment (with c<sub>e</sub>) and the position-wise feed-forward layer.'])}`;
+  case 5: return kick + `<p>The selected inputs for months t−11…t feed an <b>LSTM encoder</b>. Its final state seeds an <b>LSTM decoder</b> that runs over the known-ahead inputs for t+1…t+12. The encoder starts from the static context (c<sub>c</sub>, c<sub>h</sub>), so the same arrears pattern can be read differently for different whānau types and areas. This layer captures <b>local</b> patterns such as a run of missed payments, and also acts as a positional encoding.</p>
+  <div class="eq">φ(t, n) = LSTM( ξ̃<sub>t−k:t</sub> , ξ̃<sub>t+1:t+τ<sub>max</sub></sub> ), &nbsp; (h<sub>0</sub>, c<sub>0</sub>) = (c<sub>h</sub>, c<sub>c</sub>)<br>φ̃(t, n) = LayerNorm( ξ̃<sub>t+n</sub> + GLU<sub>φ̃</sub>( φ(t, n) ) ) <span class="c">n ∈ [−k, τ<sub>max</sub>]</span></div>
+  ${STUDY('In this study', ['Look-back k = 12 months (tuned); horizon τ<sub>max</sub> = 12.', 'Teal cells encode the past; amber cells decode the future.'])}`;
+  case 6: return kick + `<p>Each time position is enriched with fixed whānau and area context through a GRN that takes the static vector c<sub>e</sub> as its context input. The same weights are shared across all positions, so the effect of, for example, a high-deprivation local board is applied consistently across time.</p>
+  <div class="eq">θ(t, n) = GRN<sub>θ</sub>( φ̃(t, n), c<sub>e</sub> )</div>`;
+  case 7: { const A = R.attn[st.h-1]; const idx = A.w.map((w,i)=>[w,A.pos[i]]).sort((a,b)=>b[0]-a[0]).slice(0,4);
+    return kick + `<p>To forecast month <b>t+${st.h}</b> (${monthOf(st.h).s}), the decoder position attends over every earlier position. Arc thickness shows the head-averaged attention weight. Positions after t+${st.h} are <b>masked</b> (red ticks) so the model cannot look ahead. Unlike standard multi-head attention, all heads <b>share one value projection</b>, so their weights can be averaged into a single readable pattern.</p>
+  <div class="eq">A(Q, K) = Softmax( QK<sup>T</sup> / √d<sub>attn</sub> )<br>H̃ = (1/m<sub>H</sub>) Σ<sub>h</sub> A( QW<sub>Q</sub><sup>(h)</sup>, KW<sub>K</sub><sup>(h)</sup> ) · V W<sub>V</sub><br>InterpretableMultiHead(Q,K,V) = H̃ W<sub>H</sub><br>δ(t, n) = LayerNorm( θ(t, n) + GLU<sub>δ</sub>( β(t, n) ) )</div>
+  <p>Strongest links for this whānau: ${idx.map(([w,p])=>`<b>${monthOf(p).s}</b> (${p<=0? 't'+(p===0?'':p) : 't+'+p}, ${pct(w)})`).join(', ')}. Peaks at lag 12 reflect seasonality; spikes at event months reflect shocks such as a benefit cut or justice event.</p>
+  <p>The paper also uses attention to detect <b>regimes</b>. It compares each time's attention pattern with the average pattern using a Bhattacharyya-based distance; a large distance means the model is reading the past differently, as it did in the 2008 crisis.</p>
+  <div class="eq">ρ(p, q) = Σ<sub>j</sub> √(p<sub>j</sub> q<sub>j</sub>), &nbsp; κ(p, q) = √(1 − ρ(p, q))<br>dist(t) = (1/τ<sub>max</sub>) Σ<sub>τ</sub> κ( ᾱ(n, τ), α(t, n, τ) ) <span class="c">flag if dist(t) &gt; 0.3 (paper's example)</span></div>
+  ${STUDY('Use in the project', ['Feeds the Explain panel: attention across past months.', 'Regime or shock detection (COVID-19, policy, interest rates) from changes in the attention pattern.', 'Move the horizon slider to see the pattern for each future month.'])}`; }
+  case 8: return kick + `<p>A final position-wise GRN processes each decoder position. A <b>gated skip connection</b> then adds back the LSTM output φ̃. If the attention block adds little, the gate lets the model fall back to the simpler sequence-to-sequence path.</p>
+  <div class="eq">ψ(t, n) = GRN<sub>ψ</sub>( δ(t, n) )<br>ψ̃(t, n) = LayerNorm( φ̃(t, n) + GLU<sub>ψ̃</sub>( ψ(t, n) ) )</div>`;
+  case 9: { const r = [3,6,12].map(h=>`t+${h}: P50 ${f1(R.p50[h-1])} [${f1(R.p10[h-1])}–${f1(R.p90[h-1])}]`).join(' · ');
+    return kick + `<p>In Housing Horizon, ψ̃ is mapped to <b>five softmax probabilities</b> (one per stability tier) with cross-entropy against the tier label. Here the same stack is drawn as <b>quantile bands</b> on an illustrative 0–100 index so you can see how uncertainty is read in the Lim et al. formulation before the tier call.</p>
+  <div class="eq">ŷ(q, t, τ) = W<sub>q</sub> ψ̃(t, τ) + b<sub>q</sub><br>QL(y, ŷ, q) = q·(y − ŷ)<sub>+</sub> + (1 − q)·(ŷ − y)<sub>+</sub><br>𝓛(W) = Σ<sub>y∈Ω</sub> Σ<sub>q</sub> Σ<sub>τ=1</sub><sup>τ<sub>max</sub></sup> QL( y<sub>t+τ</sub>, ŷ(q,t,τ), q ) / (M τ<sub>max</sub>)</div>
+  <p>${scn.name}: ${r}. White spheres mark the reported horizons (3, 6 and 12 months). Red markers show months where the upper bound reaches the severe band.</p>`; }
+  case 10: return kick + `<p>Raw quantile intervals are not guaranteed to cover the truth at the stated rate, and coverage can differ between groups. <b>Conformalized quantile regression</b> (step P3) measures how far held-out outcomes fall outside the interval and widens it by that amount. Doing this separately for each subgroup (Mondrian conformal) targets equal coverage for Māori and non-Māori whānau, by local board and by whānau type.</p>
+  <div class="eq">E<sub>i</sub> = max( q̂<sub>lo</sub>(X<sub>i</sub>) − Y<sub>i</sub> , Y<sub>i</sub> − q̂<sub>hi</sub>(X<sub>i</sub>) ) <span class="c">on calibration set I₂</span><br>Q̂ = ⌈(1−α)(n+1)⌉-th smallest E<sub>i</sub><br>C(x) = [ q̂<sub>lo</sub>(x) − Q̂ , q̂<sub>hi</sub>(x) + Q̂ ] <span class="c">P(Y ∈ C) ≥ 1 − α</span></div>
+  <p>At t+${st.h}: raw interval ${f1(R.p10[st.h-1])}–${f1(R.p90[st.h-1])}, Q̂ = ${f1(R.qhat[st.h-1])}, calibrated ${f1(R.c10[st.h-1])}–${f1(R.c90[st.h-1])}. The P50 places the whānau in <span class="pill ${D.cls}">${bandName[D.cls]}</span>${D.flag? ' and the calibrated P90 crosses the severe threshold, which raises an <b>early-warning flag</b>.' : '; the calibrated P90 stays below the severe threshold.'}</p>
+  ${STUDY('In this study', ['α = 0.10, so calibrated intervals target 90% coverage, checked separately by subgroup.', 'Coverage guarantees assume exchangeable data; for monthly time series they are approximate, so P7 monitors coverage over time.', 'The index weights and the severe threshold are to be agreed with Māori partners. The 40 and 70 cut-points here are placeholders.'])}`;
+  case 11: return kick + `<p><b>Learning to defer</b> (P4) decides who should act first. It weighs the model's expected error, the stakes of the case and the expected accuracy of a caseworker. Uncertain or high-stakes cases go to <b>caseworker review</b> (P5), where override reasons are recorded. Confident, lower-stakes cases go forward as a <b>model recommendation</b> with reasons shown. <b>Fair allocation</b> (P6) then estimates who may benefit (BART counterfactuals) and allocates limited support places by integer programming within capacity and fairness limits.</p>
+  <div class="eq">defer(x) = 1[ E[ℓ<sub>model</sub>(x)] &gt; E[ℓ<sub>caseworker</sub>(x)] + c ] ∨ high-stakes(x)<br><span class="c">now: ${f1(D.eModel)} &gt; ${f1(D.eHuman)} + ${f1(D.cost)} ? ${D.eModel>D.eHuman+D.cost?'yes':'no'} · high-stakes: ${D.stakes?'yes':'no'}</span></div>
+  <p>Route for ${scn.name} at t+${st.h}: <b style="color:${D.defer?'var(--human)':'var(--accent)'}">${D.defer? 'Caseworker review' : 'Model recommendation'}</b>. Either way, <b>staff keep the final decision</b>. Model-only decisions are an evaluation comparator in P7, not a way of operating.</p>
+  ${STUDY('P7 monitoring loop (dashed)', ['Compare team, caseworker-only and model-only decisions.', 'Track outcomes, overrides, subgroup coverage, fairness and drift; recalibrate and retrain.', 'Outcomes are seen only for support actually given, so effect estimates are checked for selection bias.'])}`;
+  }
+}
+function barsHTML(list, ws, opts={}){
+  const mx = Math.max(...ws, .001);
+  return `<div class="bars">${list.map((v,i)=>{ const off = false; return `
+    <div class="nm ${v.core?'core':''} ${st.sel===v.i?'sel':''} ${off?'muted':''}" data-v="${v.i}" title="${v.nm}">${v.nm}${v.src && v.src.startsWith('D')? ` <span style="color:var(--ink3);font-weight:400">${v.src}</span>`:''}</div>
+    <div class="tr ${off?'muted':''}"><div class="fl" style="width:${(ws[i]/mx*100).toFixed(1)}%;background:${v.hex}"></div></div>
+    <div class="pc">${off?'audit':pct(ws[i])}</div>`; }).join('')}</div>`;
+}
+function attnSVG(){
+  const A = R.attn[st.h-1], W = 360, Hh = 92, n = 48, bw = W/n, mx = Math.max(...A.w);
+  let s = `<svg viewBox="0 0 ${W} ${Hh+24}" width="100%">`;
+  for(let p=-11;p<=12;p++){ const x = (p+LB)*bw; const j = A.pos.indexOf(p);
+    if(j<0){ s += `<rect x="${x+.5}" y="${Hh-3}" width="${bw-1}" height="3" fill="#5a2a2a"/>`; continue; }
+    const h = A.w[j]/mx*(Hh-6); s += `<rect x="${x+.5}" y="${Hh-h}" width="${bw-1}" height="${h}" fill="${p<=0?'#428FBF':'#d4a85c'}" opacity="${p===st.h?1:.85}"><title>${monthOf(p).s}: ${pct(A.w[j])}</title></rect>`; }
+  s += `<line x1="${(st.h+LB)*bw+bw/2}" x2="${(st.h+LB)*bw+bw/2}" y1="0" y2="${Hh}" stroke="#428FBF" stroke-dasharray="2 2" opacity=".6"/>`;
+  [[-11,'t−11'],[-8,'t−8'],[-4,'t−4'],[0,'t'],[12,'t+12']].forEach(([p,t])=> s += `<text x="${(p+LB)*bw+bw/2}" y="${Hh+14}" fill="#9eb4c4" font-size="9.5" text-anchor="middle">${t}</text>`);
+  return s + `</svg>`;
+}
+function renderPanels(){
+  document.getElementById('explain').innerHTML = explainHTML();
+  // variable card
+  const v = fmtSel(), vb = document.getElementById('varbox');
+  if(v){
+    let w = '';
+    if(v.g==='static') w = `Static selection weight: <b>${pct(R.staticW[v.id])}</b>`;
+    else { const pj = PASTV.indexOf(v); const pw = R.pastW.map(r=>r[pj]); const srt = [...pw].sort((a,b)=>a-b);
+      w = `Past-window weight: mean <b>${pct(mean(pw))}</b> · P10 ${pct(srt[3])} · P50 ${pct(srt[17])} · P90 ${pct(srt[32])}`;
+      if(v.g==='known'){ const fj = FUTV.indexOf(v); w += `<br>Future-window weight: mean <b>${pct(mean(R.futW.map(r=>r[fj])))}</b>`; } }
+    const role = {static:'Static covariate s → static VSN → c<sub>s</sub>, c<sub>e</sub>, c<sub>c</sub>, c<sub>h</sub>', obs:'Observed input z → past VSN only (unknown in future)', known:'Known-ahead input x → past VSN and future VSN', target:'Past target y → past VSN; also the quantity being forecast'}[v.g];
+    vb.innerHTML = `<div class="varcard"><span class="x" id="clr">✕ clear</span><div class="t">${v.nm}${v.core?' · core parameter':''}</div><div class="meta">${v.g.toUpperCase()} · source ${v.src}</div><div style="margin-top:6px">${role}<br>${v.how}<br>${w}</div></div>`;
+    document.getElementById('clr').onclick = ()=>{ st.sel=null; refresh(); };
+  } else vb.innerHTML = '';
+  const avgPast = PASTV.map((v,j)=> mean(R.pastW.map(r=>r[j])));
+  const avgFut  = FUTV.map((v,j)=> mean(R.futW.map(r=>r[j])));
+  document.getElementById('cWeights').innerHTML = `<h3>Variable selection weights <span>${SCN[st.scn].name}</span></h3>
+    <div class="sub3">STATIC VSN (v<sub>s</sub>)</div>${barsHTML(STATV, STATV.map(v=>R.staticW[v.id]))}
+    <div class="sub3">PAST VSN · mean of v<sub>χt</sub> over t−11…t</div>${barsHTML(PASTV, avgPast)}
+    <div class="sub3">FUTURE VSN · mean over t+1…t+12</div>${barsHTML(FUTV, avgFut)}`;
+  document.getElementById('cAttn').innerHTML = `<h3>Attention for query t+${st.h} <span>${monthOf(st.h).s}</span></h3>${attnSVG()}<div style="font-size:11px;color:var(--ink3)">Blue: past positions · amber: decoder positions ≤ t+${st.h} · red: masked</div>`;
+  const rows = [3,6,12].map(h=>{ const i=h-1, b=band(R.p50[i]); return `<tr><td>t+${h} · ${monthOf(h).s}</td><td>${f1(R.p10[i])}</td><td><b>${f1(R.p50[i])}</b></td><td>${f1(R.p90[i])}</td><td>${f1(R.c10[i])}–${f1(R.c90[i])}</td><td><span class="pill ${b}">${bandName[b]}</span></td></tr>`; }).join('');
+  document.getElementById('cFc').innerHTML = `<h3>Illustrative tier stress band <span>origin = ${f1(R.yT)}</span></h3>
+    <table class="fc"><tr><th>Horizon</th><th>P10</th><th>P50</th><th>P90</th><th>Calibrated</th><th>Class</th></tr>${rows}</table>`;
+  const D = decide(R, st);
+  document.getElementById('cDec').innerHTML = `<h3>Decision at t+${st.h}</h3><div class="dec">
+    <div class="route" style="color:${D.defer?'var(--human)':'var(--accent)'}">${D.defer?'→ Caseworker review (P5)':'→ Model recommendation'}</div>
+    Class <span class="pill ${D.cls}">${bandName[D.cls]}</span> · ${st.cal?'calibrated':'raw'} interval ${f1(D.lo)}–${f1(D.hi)} (width ${f1(D.width)})<br>
+    Early-warning flag (P90 ≥ ${TH.severe}): <b>${D.flag?'yes':'no'}</b> · expected model error ${f1(D.eModel)} vs caseworker ${f1(D.eHuman)} + cost ${f1(D.cost)}<br>
+    Then P6 fair allocation of limited support places; <b>staff keep the final decision</b>.</div>`;
+  document.querySelectorAll('.bars .nm').forEach(n=> n.onclick = ()=>{ const i = +n.dataset.v; st.sel = st.sel===i? null : i; refresh(); });
+  const portalNote = PORTAL ? ` · portal bundle seed 42` : '';
+  document.getElementById('hud').innerHTML = `<b>${SCN[st.scn].name}</b> · origin t = ${monthOf(0).s} · look-back k = ${K}${portalNote} · horizon t+${st.h}<br>3D uses condensed teaching variables · right column adds fitted weights`;
+  renderPortalImportance();
+}
+
+const DOMAIN_COLOR = { Housing:'#428FBF', Temporal:'#6AA8CF', Demographic:'#87AA3E', Area:'#C96A52', Household:'#3D7FA6', 'Socio-economic':'#5A8FAD', 'Service / Policy':'#B87898', Health:'#6F9F48', Justice:'#EE2E27', Behavioural:'#D4A85C', 'Macro & Events':'#7A9DB3' };
+
+function featureLabel(name){ return name.replaceAll('_',' '); }
+
+function portalBarsHTML(items, limit=12){
+  if(!items?.length) return '<p style="color:var(--ink3);font-size:12px">No weights published.</p>';
+  const sorted = [...items].sort((a,b)=>b.weight-a.weight).slice(0, limit);
+  const mx = sorted[0].weight || 1;
+  return `<div class="bars">${sorted.map(row=>{
+    const col = DOMAIN_COLOR[row.domain] || '#428FBF';
+    const sens = row.sensitive ? ' <span style="color:var(--known)">sensitive</span>' : '';
+    return `<div class="nm core" title="${row.domain} · ${row.role}">${featureLabel(row.name)}${sens}</div>
+      <div class="tr"><div class="fl" style="width:${(row.weight/mx*100).toFixed(1)}%;background:${col}"></div></div>
+      <div class="pc">${pct(row.weight)}</div>`;
+  }).join('')}</div>`;
+}
+
+function applyPortalChrome(){
+  if(!PORTAL) return;
+  const m = PORTAL.metrics, c = PORTAL.counts, cfg = PORTAL.config;
+  const sub = document.getElementById('portal-sub') || document.querySelector('header .sub');
+  if(sub){
+    sub.textContent = `${c.history_per_month} fields per month · ${c.static_inputs} static · five-tier head · ${m.families.fit} fit / ${m.families.validation} val / ${m.families.test} test whānau · origin ${m.headline_origin.label}`;
+  }
+  const foot = document.getElementById('foot');
+  if(foot){
+    foot.textContent = `Fitted config: encoder ${cfg.encoder_len} mo, d_model ${cfg.d_model}, ${cfg.n_heads} heads · ${m.panel} · 3D scene is illustrative; “Published TFT” lists seed-42 variable weights from this portal.`;
+  }
+}
+
+function renderPortalImportance(){
+  const node = document.getElementById('cPortal');
+  if(!node) return;
+  if(!PORTAL?.metrics?.importance){
+    node.innerHTML = '<p style="color:var(--ink3);font-size:12px;margin:0">Loading portal weights…</p>';
+    return;
+  }
+  const imp = PORTAL.metrics.importance;
+  node.innerHTML = `<h3>Published TFT weights <span>same bundle as the dashboard · seed 42</span></h3>
+    <p style="font-size:12px;color:var(--ink2);margin:4px 0 8px">${PORTAL.counts.predictors_excluding_outcome} predictors in the workbook tensor (${PORTAL.counts.workbook_fields} columns incl. audit/context/outcome markers).</p>
+    <div class="sub3">Static VSN on fit windows</div>${portalBarsHTML(imp.static)}
+    <div class="sub3">Encoder variable selection at +6 months</div>${portalBarsHTML(imp.history)}`;
+}
+
+async function loadPortal(){
+  try {
+    const res = await fetch('/api/explore');
+    if(!res.ok) throw new Error(String(res.status));
+    PORTAL = await res.json();
+    applyPortalChrome();
+    renderPortalImportance();
+  } catch (err) {
+    const node = document.getElementById('cPortal');
+    if(node) node.innerHTML = '<p style="color:var(--ink3);font-size:12px">Could not load portal bundle. Start from <code>python3 serve.py</code>.</p>';
+  }
+}
+
+/* =========================================================
+   8. INTERACTION
+   ========================================================= */
+const ray = new THREE.Raycaster(), mouse = new THREE.Vector2(), tip = document.getElementById('tip');
+function pick(e){
+  const r = renderer.domElement.getBoundingClientRect();
+  mouse.x = ((e.clientX-r.left)/r.width)*2-1; mouse.y = -((e.clientY-r.top)/r.height)*2+1;
+  ray.setFromCamera(mouse, camera);
+  const hits = ray.intersectObjects([inMesh, stMesh, vsnPast, vsnFut, vsnSt], false);
+  if(!hits.length) return null;
+  const h = hits[0], id = h.instanceId;
+  if(h.object===inMesh){ const m = inMeta[id]; return { v:m.v, html:`<div class="k">INPUT · ${monthOf(m.p).s} (${m.p<=0?'t'+(m.p||''):'t+'+m.p})</div><b>${m.v.nm}</b><br>scaled value ${m.v.id==='tier_path'? f1(m.x*100)+' / 100' : m.x.toFixed(2)}` }; }
+  if(h.object===stMesh){ const v = STATV[id]; return { v, html:`<div class="k">STATIC COVARIATE</div><b>${v.nm}</b><br>${v.how}` }; }
+  if(h.object===vsnPast){ const i = Math.floor(id/PASTV.length), j = id%PASTV.length; return { v:PASTV[j], html:`<div class="k">PAST VSN · ${monthOf(i-11).s}</div><b>${PASTV[j].nm}</b><br>selection weight v = ${pct(R.pastW[i][j])}` }; }
+  if(h.object===vsnFut){ const i = Math.floor(id/FUTV.length), j = id%FUTV.length; return { v:FUTV[j], html:`<div class="k">FUTURE VSN · ${monthOf(i+1).s} (t+${i+1})</div><b>${FUTV[j].nm}</b><br>selection weight v = ${pct(R.futW[i][j])}` }; }
+  if(h.object===vsnSt){ const v = STATV[id]; return { v, html:`<div class="k">STATIC VSN</div><b>${v.nm}</b><br>selection weight v<sub>s</sub> = ${pct(R.staticW[v.id])}` }; }
+}
+let down = null;
+renderer.domElement.addEventListener('pointerdown', e=>{ down = {x:e.clientX, y:e.clientY}; });
+renderer.domElement.addEventListener('pointerup', e=>{ if(!down) return; const moved = Math.hypot(e.clientX-down.x, e.clientY-down.y) > 5; down = null; if(moved) return;
+  const p = pick(e); st.sel = p ? (st.sel===p.v.i? null : p.v.i) : null; refresh(); });
+renderer.domElement.addEventListener('pointermove', e=>{ const p = pick(e); const r = el.getBoundingClientRect();
+  if(p){ tip.style.display='block'; tip.innerHTML = p.html; tip.style.left = Math.min(r.width-270, e.clientX-r.left+14)+'px'; tip.style.top = (e.clientY-r.top+14)+'px'; renderer.domElement.style.cursor='pointer'; }
+  else { tip.style.display='none'; renderer.domElement.style.cursor='grab'; } });
+renderer.domElement.addEventListener('pointerleave', ()=> tip.style.display='none');
+
+const $ = id => document.getElementById(id);
+$('scn').onchange = e=>{ st.scn = e.target.value; refresh(); };
+$('hz').oninput = e=>{ st.h = +e.target.value; $('hv').textContent = 't + '+st.h; refresh(); };
+$('pl').oninput = e=>{ st.places = +e.target.value/100; $('pv').textContent = e.target.value+'%'; refresh(); };
+$('cal').onchange = e=>{ st.cal = e.target.checked; refresh(); };
+$('flow').onchange = e=>{ st.flow = e.target.checked; };
+$('rowl').onchange = e=>{ st.rows = e.target.checked; applyFocus(); };
+$('prev').onclick = ()=> goStage((st.stage-1+STAGES.length)%STAGES.length);
+$('next').onclick = ()=> goStage((st.stage+1)%STAGES.length);
+$('reset').onclick = ()=> goStage(st.stage);
+let tour = null;
+$('tour').onclick = ()=>{ if(tour){ clearInterval(tour); tour=null; $('tour').textContent='▶ Auto tour'; return; }
+  $('tour').textContent='■ Stop tour'; goStage((st.stage+1)%STAGES.length); tour = setInterval(()=>goStage((st.stage+1)%STAGES.length), 9000); };
+window.addEventListener('keydown', e=>{ if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT') return; if(e.key==='ArrowRight') $('next').click(); if(e.key==='ArrowLeft') $('prev').click(); });
+
+function resize(){ const w = el.clientWidth, h = el.clientHeight; renderer.setSize(w,h); lr.setSize(w,h); camera.aspect = w/h; camera.updateProjectionMatrix(); }
+new ResizeObserver(resize).observe(el); resize();
+
+/* =========================================================
+   9. LOOP
+   ========================================================= */
+const ease = t => t<.5 ? 4*t*t*t : 1-Math.pow(-2*t+2,3)/2;
+function loopFn(now){
+  if(tween){ const u = Math.min(1, (now-tween.s)/tween.d), e = ease(u); camera.position.lerpVectors(tween.p0, tween.p1, e); controls.target.lerpVectors(tween.t0, tween.t1, e); if(u>=1) tween=null; }
+  controls.update(); stepParticles(now);
+  renderer.render(scene, camera); lr.render(scene, camera);
+  requestAnimationFrame(loopFn);
+}
+loadPortal().finally(()=>{ refresh(); goStage(0, true); });
+document.getElementById('loading').remove();
+requestAnimationFrame(loopFn);
+</script>
+</body>
+</html>

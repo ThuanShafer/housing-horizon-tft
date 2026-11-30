@@ -52,6 +52,8 @@ let selectedId = null;
 let listOpen = false;
 let activeOption = 0;
 let cohortTableBody = null;
+let cohortColumns = [];
+let cohortSort = { key: null, dir: null };
 let scoreModel = "tft";
 
 function el(tag, className, text) {
@@ -67,6 +69,55 @@ function fmt(value) {
 
 function pct(value) {
   return `${(Number(value) * 100).toFixed(1)}%`;
+}
+
+let vizFloatTip = null;
+
+function ensureVizFloatTip() {
+  if (!vizFloatTip) {
+    vizFloatTip = el("div", "viz-float-tip");
+    vizFloatTip.hidden = true;
+    vizFloatTip.setAttribute("role", "tooltip");
+    document.body.append(vizFloatTip);
+  }
+  return vizFloatTip;
+}
+
+function positionVizFloatTip(clientX, clientY) {
+  const tip = ensureVizFloatTip();
+  if (tip.hidden) return;
+  const pad = 12;
+  const width = tip.offsetWidth;
+  const height = tip.offsetHeight;
+  let left = clientX + pad;
+  let top = clientY + pad;
+  if (left + width > window.innerWidth - pad) left = clientX - width - pad;
+  if (top + height > window.innerHeight - pad) top = clientY - height - pad;
+  tip.style.left = `${Math.max(pad, left)}px`;
+  tip.style.top = `${Math.max(pad, top)}px`;
+}
+
+function showVizFloatTip(nodes, clientX, clientY, tipKind) {
+  const tip = ensureVizFloatTip();
+  tip.className = `viz-float-tip ${tipKind} has-focus`;
+  tip.replaceChildren(...nodes);
+  tip.hidden = false;
+  positionVizFloatTip(clientX, clientY);
+  requestAnimationFrame(() => positionVizFloatTip(clientX, clientY));
+}
+
+function hideVizFloatTip() {
+  if (!vizFloatTip) return;
+  vizFloatTip.hidden = true;
+  vizFloatTip.className = "viz-float-tip";
+  vizFloatTip.replaceChildren();
+}
+
+function pointerFromAnchor(anchor, event) {
+  if (event && Number.isFinite(event.clientX)) return [event.clientX, event.clientY];
+  if (!anchor) return [window.innerWidth / 2, window.innerHeight / 2];
+  const rect = anchor.getBoundingClientRect();
+  return [rect.left + rect.width / 2, rect.top];
 }
 
 function shiftMonth(value, steps) {
@@ -276,7 +327,23 @@ function wireFinder() {
   });
 }
 
+function initJumpScroll() {
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  document.querySelectorAll(".jump-tabs a[href^='#']").forEach((link) => {
+    link.addEventListener("click", (event) => {
+      const id = link.getAttribute("href")?.slice(1);
+      const target = id ? document.getElementById(id) : null;
+      if (!target) return;
+      event.preventDefault();
+      const top = target.getBoundingClientRect().top + window.scrollY - 10;
+      window.scrollTo({ top, behavior: reduce ? "auto" : "smooth" });
+      history.replaceState(null, "", `#${id}`);
+    });
+  });
+}
+
 async function boot() {
+  initJumpScroll();
   wireFinder();
   wireScoreTabs();
   await loadBundle(42);
@@ -670,10 +737,8 @@ function rocSvg(curves) {
     key.append(chip);
   });
 
-  const tip = el("div", "roc-tip");
-  tip.textContent = "Hover a tier curve or legend, then move across the plot to read FPR and TPR at a threshold. The fill is AUC (one-vs-rest).";
-
   let focusIndex = null;
+  let lastPointer = null;
 
   function placeCrosshair(fpr, tpr) {
     const cx = ROC_X0 + fpr * ROC_W;
@@ -691,50 +756,62 @@ function rocSvg(curves) {
     crosshair.classList.remove("show");
   }
 
+  function rocTipNodes(curve, thresholdText) {
+    const nodes = [
+      el("p", "roc-tip-title", `${curve.name} · one-vs-rest AUC ${curve.auc === null || curve.auc === undefined ? "n/a" : fmt(curve.auc)}`),
+      el("p", "roc-tip-line metric-accuracy", "Shaded area = AUC. A steeper curve hugging the top-left means more true positives before false positives."),
+      el("p", "roc-tip-line metric-recall", "Vertical axis = true positive rate (recall for this tier)."),
+      el("p", "roc-tip-line metric-precision", "Horizontal axis = false positive rate (one minus specificity for this tier)."),
+      el("p", "roc-tip-line", thresholdText || "Move the pointer along the plot to inspect a threshold."),
+    ];
+    if (thresholdText) nodes[nodes.length - 1].classList.add("roc-threshold", "metric-recall");
+    return nodes;
+  }
+
+  function showRocTip(nodes, event) {
+    const [x, y] = pointerFromAnchor(null, event || lastPointer);
+    showVizFloatTip(nodes, x, y, "roc-tip");
+  }
+
   function clearRocFocus() {
     focusIndex = null;
+    lastPointer = null;
     block.classList.remove("roc-active", "roc-chance-focus");
     layers.querySelectorAll(".roc-tier").forEach((tier) => tier.classList.remove("focus"));
     legend.querySelectorAll(".roc-legend-btn").forEach((btn) => btn.classList.remove("active"));
     hideCrosshair();
-    tip.classList.remove("has-focus");
-    tip.textContent = "Hover a tier curve or legend, then move across the plot to read FPR and TPR at a threshold. The fill is AUC (one-vs-rest).";
+    hideVizFloatTip();
   }
 
-  function focusCurve(index) {
+  function focusCurve(index, event) {
     if (!curveMeta[index]) return;
     focusIndex = index;
+    if (event) lastPointer = event;
     const curve = curveMeta[index];
     block.classList.add("roc-active");
     block.classList.remove("roc-chance-focus");
     layers.querySelectorAll(".roc-tier").forEach((tier) => tier.classList.toggle("focus", Number(tier.dataset.index) === index));
     legend.querySelectorAll(".roc-legend-btn").forEach((btn) => btn.classList.toggle("active", Number(btn.dataset.index) === index));
-    tip.classList.add("has-focus");
-    tip.replaceChildren(
-      el("p", "roc-tip-title", `${curve.name} · one-vs-rest AUC ${curve.auc === null || curve.auc === undefined ? "n/a" : fmt(curve.auc)}`),
-      el("p", "roc-tip-line metric-accuracy", "Shaded area = AUC. A steeper curve hugging the top-left means more true positives before false positives."),
-      el("p", "roc-tip-line metric-recall", "Vertical axis = true positive rate (recall for this tier)."),
-      el("p", "roc-tip-line metric-precision", "Horizontal axis = false positive rate (one minus specificity for this tier)."),
-      el("p", "roc-tip-line", "Move the pointer along the plot to inspect a threshold."),
-    );
+    showRocTip(rocTipNodes(curve), event);
   }
 
-  function focusChance() {
+  function focusChance(event) {
     focusIndex = null;
+    if (event) lastPointer = event;
     block.classList.add("roc-active", "roc-chance-focus");
     layers.querySelectorAll(".roc-tier").forEach((tier) => tier.classList.remove("focus"));
     legend.querySelectorAll(".roc-legend-btn").forEach((btn) => btn.classList.remove("active"));
     hideCrosshair();
-    tip.classList.add("has-focus");
-    tip.replaceChildren(
+    showRocTip([
       el("p", "roc-tip-title", "No-skill reference · AUC 0.5"),
       el("p", "roc-tip-line metric-specificity", "Random ranking of positives and negatives follows this dashed diagonal."),
       el("p", "roc-tip-line", "Curves above this line beat chance for that tier at some thresholds."),
-    );
+    ], event);
   }
 
   function updateCrosshairFromPointer(event) {
     if (focusIndex === null) return;
+    lastPointer = event;
     const point = svg.createSVGPoint();
     point.x = event.clientX;
     point.y = event.clientY;
@@ -743,33 +820,32 @@ function rocSvg(curves) {
     const curve = curveMeta[focusIndex];
     const [nfpr, ntpr] = nearestRocPoint(curve.points, fpr, tpr);
     placeCrosshair(nfpr, ntpr);
-    const thresh = tip.querySelector(".roc-threshold");
     const text = `Threshold readout: FPR ${pct(nfpr)} · TPR ${pct(ntpr)}.`;
-    if (thresh) thresh.textContent = text;
-    else tip.append(el("p", "roc-tip-line roc-threshold metric-recall", text));
+    showRocTip(rocTipNodes(curve, text), event);
   }
 
   layers.querySelectorAll(".roc-hit").forEach((hit) => {
     const index = Number(hit.closest(".roc-tier").dataset.index);
-    hit.addEventListener("mouseenter", () => focusCurve(index));
-    hit.addEventListener("focus", () => focusCurve(index));
+    hit.addEventListener("mouseenter", (event) => focusCurve(index, event));
+    hit.addEventListener("focus", (event) => focusCurve(index, event));
     hit.addEventListener("keydown", (event) => {
       if (event.key === "Escape") clearRocFocus();
     });
   });
   legend.querySelectorAll(".roc-legend-btn").forEach((btn) => {
     const index = Number(btn.dataset.index);
-    btn.addEventListener("mouseenter", () => focusCurve(index));
-    btn.addEventListener("focus", () => focusCurve(index));
-    btn.addEventListener("click", () => focusCurve(index));
+    btn.addEventListener("mouseenter", (event) => focusCurve(index, event));
+    btn.addEventListener("focus", (event) => focusCurve(index, event));
+    btn.addEventListener("click", (event) => focusCurve(index, event));
   });
-  chance.addEventListener("mouseenter", focusChance);
-  chance.addEventListener("focus", focusChance);
+  chance.addEventListener("mouseenter", (event) => focusChance(event));
+  chance.addEventListener("focus", (event) => focusChance(event));
   chance.setAttribute("tabindex", "0");
   chance.setAttribute("role", "button");
   svg.addEventListener("mousemove", updateCrosshairFromPointer);
   wrap.addEventListener("mouseleave", clearRocFocus);
-  block.append(svg, legend, key, tip);
+  const hint = el("p", "viz-hint roc-hint", "Hover a tier curve or legend, then move across the plot to read FPR and TPR at a threshold. The fill is AUC (one-vs-rest).");
+  block.append(svg, legend, key, hint);
   wrap.append(block);
   return wrap;
 }
@@ -833,35 +909,30 @@ function paintMatrixFocus(wrap, row, col) {
   });
 }
 
-function clearMatrixFocus(wrap, tip, defaultText) {
+function clearMatrixFocus(wrap) {
   wrap.classList.remove("matrix-active");
   wrap.querySelectorAll(".cell").forEach((cell) => {
     cell.classList.remove("hit-recall", "hit-precision", "hit-accuracy", "hit-specificity-tn", "hit-specificity-fp", "focus");
   });
-  tip.textContent = defaultText;
-  tip.classList.remove("has-focus");
 }
 
-function updateMatrixTip(tip, labels, row, col, stats) {
+function matrixTipNodes(labels, row, col, stats) {
   const actual = labels[row];
   const predicted = labels[col];
   const match = stats.hit ? "Forecast matches actual tier." : "Forecast does not match actual tier.";
-  tip.classList.add("has-focus");
-  tip.replaceChildren(
+  return [
     el("p", "matrix-tip-title", `${stats.count} whānau · actual ${actual} · forecast ${predicted}`),
     el("p", "matrix-tip-line", match),
     el("p", "matrix-tip-line metric-recall", `Recall (actual ${actual}): ${stats.recallTp} correct on the diagonal of this row, ${stats.recallFn} elsewhere → ${pct(stats.recall)}`),
     el("p", "matrix-tip-line metric-precision", `Precision (forecast ${predicted}): ${stats.precisionTp} correct in this column, ${stats.precisionFp} elsewhere → ${pct(stats.precision)}`),
     el("p", "matrix-tip-line metric-accuracy", `Accuracy (all tiers): ${stats.correct} on the diagonal of ${stats.n} → ${pct(stats.accuracy)}`),
     el("p", "matrix-tip-line metric-specificity", `Specificity (one-vs-rest for ${actual}): true negatives ${stats.tn}, false positives ${stats.fp} → ${pct(stats.specificity)}`),
-  );
+  ];
 }
 
 function matrix(confusion, labels) {
   const shell = el("div", "matrix-wrap");
   const grid = el("div", "matrix matrix-interactive");
-  const tip = el("div", "matrix-tip");
-  tip.textContent = "Hover a cell to see how it sits inside recall (row), precision (column), accuracy (diagonal), and specificity (other actual tiers).";
   const key = el("div", "matrix-key");
   [
     ["metric-recall", "Recall · actual tier row"],
@@ -888,22 +959,30 @@ function matrix(confusion, labels) {
       const colors = matrixCellColors(count, max);
       cell.style.background = colors.background;
       cell.style.color = colors.color;
-      cell.addEventListener("focus", () => activateMatrixCell(grid, tip, confusion, labels, i, j));
+      cell.addEventListener("focus", (event) => activateMatrixCell(grid, confusion, labels, i, j, event));
       grid.append(cell);
     });
   });
-  const idle = "Hover a cell to see how it sits inside recall (row), precision (column), accuracy (diagonal), and specificity (other actual tiers).";
   grid.addEventListener("mouseover", (event) => {
     const cell = event.target.closest(".cell");
     if (!cell || !grid.contains(cell)) return;
-    activateMatrixCell(grid, tip, confusion, labels, Number(cell.dataset.row), Number(cell.dataset.col));
+    activateMatrixCell(grid, confusion, labels, Number(cell.dataset.row), Number(cell.dataset.col), event);
   });
-  grid.addEventListener("mouseleave", () => clearMatrixFocus(grid, tip, idle));
-  shell.append(grid, key, tip);
+  grid.addEventListener("mousemove", (event) => {
+    if (!vizFloatTip || vizFloatTip.hidden) return;
+    if (!event.target.closest(".cell")) return;
+    positionVizFloatTip(event.clientX, event.clientY);
+  });
+  grid.addEventListener("mouseleave", () => {
+    clearMatrixFocus(grid);
+    hideVizFloatTip();
+  });
+  const hint = el("p", "viz-hint matrix-hint", "Hover a cell to see how it sits inside recall (row), precision (column), accuracy (diagonal), and specificity (other actual tiers).");
+  shell.append(grid, key, hint);
   return shell;
 }
 
-function activateMatrixCell(grid, tip, confusion, labels, row, col) {
+function activateMatrixCell(grid, confusion, labels, row, col, event) {
   const stats = matrixFocusMetrics(confusion, row, col);
   let tn = 0;
   let fp = 0;
@@ -915,7 +994,9 @@ function activateMatrixCell(grid, tip, confusion, labels, row, col) {
     });
   });
   paintMatrixFocus(grid, row, col);
-  updateMatrixTip(tip, labels, row, col, { ...stats, tn, fp });
+  const anchor = event?.target?.closest?.(".cell");
+  const [x, y] = pointerFromAnchor(anchor, event);
+  showVizFloatTip(matrixTipNodes(labels, row, col, { ...stats, tn, fp }), x, y, "matrix-tip");
 }
 
 function renderDrivers(output) {
@@ -954,6 +1035,93 @@ function barBlock(title, rows) {
   return wrap;
 }
 
+function cohortField(row, key) {
+  if (key === "id") return row.id;
+  if (key === "board") return row.local_board;
+  if (key === "ethnicity") return row.ethnicity;
+  if (key === "now") return row.actual.now;
+  if (key === "h6actual") return row.actual.h6;
+  if (key === "h6forecast") return row.predicted.h6;
+  if (key === "prob") return row.probability_h6[row.predicted.h6 - 1];
+  return "";
+}
+
+function cohortSortHint(col, dir) {
+  if (col.sort === "text") return dir === "asc" ? "A to Z" : "Z to A";
+  if (col.sort === "tier") return dir === "asc" ? "Group: severe to stable" : "Group: stable to severe";
+  return dir === "asc" ? "Low to high" : "High to low";
+}
+
+function sortCohortRows(rows) {
+  if (!cohortSort.key || !cohortSort.dir) return rows;
+  const col = cohortColumns.find((item) => item.key === cohortSort.key);
+  if (!col) return rows;
+  const dir = cohortSort.dir === "asc" ? 1 : -1;
+  return [...rows].sort((a, b) => {
+    const av = cohortField(a, col.key);
+    const bv = cohortField(b, col.key);
+    if (col.sort === "text") return dir * String(av).localeCompare(String(bv), undefined, { sensitivity: "base", numeric: true });
+    return dir * (Number(av) - Number(bv));
+  });
+}
+
+function toggleCohortSort(key) {
+  const col = cohortColumns.find((item) => item.key === key);
+  if (!col) return;
+  if (cohortSort.key !== key) {
+    cohortSort = { key, dir: col.sort === "number" ? "desc" : "asc" };
+  } else if (cohortSort.dir === "asc") {
+    cohortSort.dir = "desc";
+  } else if (cohortSort.dir === "desc") {
+    cohortSort = { key: null, dir: null };
+  } else {
+    cohortSort.dir = "asc";
+  }
+  paintCohortLists();
+  updateCohortHeaderSort();
+}
+
+function cohortSortButton(col) {
+  const th = el("th", col.className);
+  const btn = el("button", "th-sort");
+  btn.type = "button";
+  const active = cohortSort.key === col.key;
+  const dir = active ? cohortSort.dir : null;
+  btn.title = active ? cohortSortHint(col, dir) : col.hint;
+  btn.setAttribute("aria-sort", active ? (dir === "asc" ? "ascending" : "descending") : "none");
+  btn.append(el("span", "th-label", col.label));
+  btn.append(el("span", `sort-mark${active ? "" : " sort-idle"}`, active ? (dir === "asc" ? "↑" : "↓") : "⇅"));
+  btn.addEventListener("click", (event) => {
+    event.stopPropagation();
+    toggleCohortSort(col.key);
+  });
+  if (active) th.classList.add("sorted");
+  th.append(btn);
+  return th;
+}
+
+function updateCohortHeaderSort() {
+  const table = cohortTableBody?.closest("table");
+  if (!table) return;
+  table.querySelectorAll("thead th").forEach((th, index) => {
+    const col = cohortColumns[index];
+    const btn = th.querySelector(".th-sort");
+    if (!col || !btn) return;
+    const active = cohortSort.key === col.key;
+    const dir = active ? cohortSort.dir : null;
+    th.classList.toggle("sorted", active);
+    btn.title = active ? cohortSortHint(col, dir) : col.hint;
+    btn.setAttribute("aria-sort", active ? (dir === "asc" ? "ascending" : "descending") : "none");
+    let mark = btn.querySelector(".sort-mark");
+    if (!mark) {
+      mark = el("span", "sort-mark");
+      btn.append(mark);
+    }
+    mark.classList.toggle("sort-idle", !active);
+    mark.textContent = active ? (dir === "asc" ? "↑" : "↓") : "⇅";
+  });
+}
+
 function renderCohort() {
   clear(cohortBody);
   cohortBody.append(tierCompare());
@@ -962,9 +1130,16 @@ function renderCohort() {
   const head = el("tr");
   const originLabel = prettyMonth(metrics.headline_origin.label);
   const sixLabel = prettyMonth(shiftMonth(metrics.headline_origin.label, 6));
-  ["Whānau", "Board", "Ethnicity", originLabel, `${sixLabel} actual`, `${sixLabel} forecast`, "P"].forEach((label, i) => {
-    head.append(el("th", i === 6 ? "n" : null, label));
-  });
+  cohortColumns = [
+    { key: "id", sort: "text", label: "Whānau", hint: "Sort A to Z, then Z to A" },
+    { key: "board", sort: "text", label: "Board", hint: "Sort A to Z, then Z to A" },
+    { key: "ethnicity", sort: "text", label: "Ethnicity", hint: "Sort A to Z, then Z to A" },
+    { key: "now", sort: "tier", label: originLabel, hint: "Sort by tier group, severe to stable or stable to severe" },
+    { key: "h6actual", sort: "tier", label: `${sixLabel} actual`, hint: "Sort by tier group, severe to stable or stable to severe" },
+    { key: "h6forecast", sort: "tier", label: `${sixLabel} forecast`, hint: "Sort by tier group, severe to stable or stable to severe" },
+    { key: "prob", sort: "number", label: "P", className: "n", hint: "Sort low to high, then high to low" },
+  ];
+  cohortColumns.forEach((col) => head.append(cohortSortButton(col)));
   table.append(el("thead").appendChild(head).parentNode);
   cohortTableBody = el("tbody");
   table.append(cohortTableBody);
@@ -1022,7 +1197,7 @@ function chanceCell(row) {
 }
 
 function paintCohortLists() {
-  const rows = matchingRows();
+  const rows = sortCohortRows(matchingRows());
   if (activeOption > rows.length - 1) activeOption = 0;
   cohortCount.textContent = rows.length === 1 && rows[0].id === selectedId
     ? `${rows[0].id} loaded`

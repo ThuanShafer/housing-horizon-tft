@@ -21,6 +21,7 @@ SEED_MAX = 100
 BUNDLE = WEB / "model" / "seeds"
 LOCK = threading.Lock()
 BUSY: dict[str, int | None] = {"seed": None}
+EXPLORE_META: dict | None = None
 
 
 def ready_seeds() -> list[int]:
@@ -30,6 +31,49 @@ def ready_seeds() -> list[int]:
             if path.name.isdigit() and (path / "model.json").exists() and (path / "metrics.json").exists():
                 found.append(int(path.name))
     return sorted(set(found))
+
+
+def explore_meta() -> dict:
+    global EXPLORE_META
+    if EXPLORE_META is not None:
+        return EXPLORE_META
+    model_path = WEB / "model" / "model.json"
+    metrics_path = WEB / "model" / "metrics.json"
+    with model_path.open(encoding="utf-8") as handle:
+        model = json.load(handle)
+    metrics = json.loads(metrics_path.read_text(encoding="utf-8"))
+    features = model["features"]
+    roles = {role: 0 for role in ("static", "known", "observed", "outcome", "audit", "context")}
+    for feature in features:
+        roles[feature["role"]] = roles.get(feature["role"], 0) + 1
+    EXPLORE_META = {
+        "config": model["config"],
+        "features": features,
+        "hist_names": model["hist_names"],
+        "static_names": model["static_names"],
+        "future_names": model["future_names"],
+        "tiers": model["tiers"],
+        "counts": {
+            "workbook_fields": len(features),
+            "model_tensor_fields": len(model["hist_names"]) + len(model["static_names"]),
+            "history_per_month": len(model["hist_names"]),
+            "static_inputs": len(model["static_names"]),
+            "known_future": len(model["future_names"]),
+            "predictors_excluding_outcome": sum(
+                1 for feature in features if feature["role"] not in ("audit", "context", "outcome")
+            ),
+        },
+        "metrics": {
+            "task": metrics.get("task"),
+            "panel": metrics.get("panel"),
+            "families": metrics.get("families"),
+            "headline_origin": metrics.get("headline_origin"),
+            "config": metrics.get("config"),
+            "importance": metrics.get("importance"),
+        },
+        "roles": roles,
+    }
+    return EXPLORE_META
 
 
 def bundle_ready(seed: int) -> bool:
@@ -60,6 +104,11 @@ class Handler(SimpleHTTPRequestHandler):
         if path == "/api/seeds":
             self._send({"min": SEED_MIN, "max": SEED_MAX, "ready": ready_seeds(), "busy": BUSY["seed"]})
             return
+        if path == "/api/explore":
+            self._send(explore_meta())
+            return
+        if path in ("/explore", "/explore/"):
+            self.path = "/tft-explore.html"
         super().do_GET()
 
     def do_POST(self):

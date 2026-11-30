@@ -4,11 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Housing Horizon</title>
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%230c1018'/%3E%3Cpath d='M3 12h10M4 9l3-4 2 2 3-5' fill='none' stroke='%236d8cff' stroke-width='1.4'/%3E%3C/svg%3E">
+  <link rel="icon" href="/assets/pohutukawa-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Mono:wght@400;500&family=Fira+Sans:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip" href="#cohort">Skip to the whānau</a>
+  <div class="brand-strip" role="banner">
+    <a class="brand-lockup" href="https://www.aucklandcouncil.govt.nz/" target="_blank" rel="noopener noreferrer">
+      <img
+        class="brand-logo"
+        src="/assets/auckland-council-logo-reverse.svg"
+        width="325"
+        height="114"
+        alt="Te Kaunihera o Tāmaki Makaurau — Auckland Council"
+      >
+    </a>
+    <p class="brand-program">Housing Horizon<span class="brand-divider">·</span>research prototype</p>
+  </div>
   <header class="top">
     <div>
       <p class="mark">Housing Horizon</p>
@@ -24,15 +39,18 @@
     </div>
   </header>
   <nav class="jump" aria-label="Sections">
-    <a href="#cohort">1 Whānau</a>
-    <a href="#call">2 The call</a>
-    <a href="#score">3 Score</a>
-    <a href="#dictionary">4 Inputs</a>
+    <div class="jump-tabs">
+      <a href="#cohort">1 Whānau</a>
+      <a href="#call">2 The call</a>
+      <a href="#score">3 Score</a>
+      <a href="#dictionary">4 Inputs</a>
+    </div>
+    <a class="tft-explore" href="explore">Explore more about this TFT</a>
   </nav>
 
   <section class="flow-wrap" aria-label="How a forecast is made">
     <ol class="flow" id="tft-flow">
-      <li><b>1 Input</b><span id="flow-input">50 fields over 12 months. Static, observed, and known future.</span></li>
+      <li><b>1 Input</b><span id="flow-input">37 fields per month over 12 months. Static, observed, and known future.</span></li>
       <li><b>2 Weigh</b><span id="flow-weights">Variable selection gives each input a weight.</span></li>
       <li><b>3 Sequence</b><span>An LSTM reads the year, then writes the next year.</span></li>
       <li><b>4 Attend</b><span id="flow-attend">Attention chooses which months matter.</span></li>
@@ -88,7 +106,7 @@
       </section>
 
       <section id="dictionary" class="sheet">
-        <h2>The 50 inputs</h2>
+        <h2>The inputs</h2>
         <p class="note" id="dict-note"></p>
         <div class="legend" id="domain-legend"></div>
         <div id="dict-body"></div>
