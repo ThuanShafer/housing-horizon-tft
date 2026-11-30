@@ -6,6 +6,58 @@ This is a research prototype on an Auckland panel of 500 whānau × 60 observed 
 
 To train on another extract, replace that workbook (same 50-feature schema) or regenerate a compatible panel with `PYTHONPATH=src python -m housing_tft.simulate`, then rerun training.
 
+## Technology stack
+
+The project splits work across three runtimes: **Python** fits and evaluates the model, **Node** checks that the browser port matches PyTorch, and the **browser** runs inference on exported weights. Nothing in the dashboard depends on a heavyweight ML framework at request time.
+
+### At a glance
+
+| Phase | What runs | Main technologies |
+|---|---|---|
+| Panel data | Read `data/panel.xlsx` or simulate CSV | Python 3.12+, **pandas** + **openpyxl**, **NumPy** |
+| Training | Fit TFT, early stop, export `web/model/` | **PyTorch**, NumPy, stdlib `json` / `argparse` |
+| Scorecard & baselines | Compare TFT to simpler rules and forests | NumPy, **scikit-learn** (`RandomForestClassifier`) |
+| CLI classify | One-off JSON classification on CPU | PyTorch (`artifacts/tft.pt`) |
+| Local portal | Static files + optional on-demand refit | `http.server`, ES modules, **vanilla JavaScript** |
+| Deployed portal | Hosted dashboard without Torch | **Vercel** serverless `Handler`, pre-built `model.json` |
+| Correctness | PyTorch vs JavaScript forward pass | **Node.js** ES modules, `tests/parity.mjs` |
+
+### Languages and runtimes
+
+**Python (3.12+)** is the single language for data loading, windowing, training, metrics, baselines, and the local HTTP server (`web/serve.py`). The package layout under `src/housing_tft/` keeps the TFT, data pipeline, and export logic in one place so `PYTHONPATH=src` is enough for scripts and tests without installing a wheel.
+
+**JavaScript (ES modules, no bundler)** implements the same forward pass as `model.py` in `web/tft.js` and drives the dashboard in `web/app.js`. Modules load directly in the browser (`import` in HTML). We avoided React or a chart library because the UI is mostly tables, SVG, and a few custom plots; fewer dependencies make the PyTorch parity story easier to maintain.
+
+**Node.js** is only used offline for `tests/parity.mjs`. It imports `web/tft.js` the same way the browser does and compares logits to values saved at export time. That catches drift between training and the portal without running a headless browser.
+
+### Libraries and frameworks (why and where)
+
+**NumPy** appears everywhere arrays matter: train/val/test splits, z-scoring, batch indexing in `train.py`, simulation in `simulate.py`, and metric aggregation in `metrics.py`. It is the common dtype between pandas, PyTorch, and scikit-learn.
+
+**PyTorch (≥2.2)** trains the Temporal Fusion Transformer from a random init in `model.py` and `train.py`. We use ordinary `nn.Module` pieces (embeddings, `nn.LSTM`, linear layers, dropout) rather than a high-level forecasting package so the architecture stays small, explicit, and copyable into JavaScript. Optimisation uses **AdamW**, a cosine learning-rate schedule, and `nn.functional.cross_entropy` with horizon and class weights defined in code—not a separate trainer framework. After training, weights go to `artifacts/tft.pt` for the CLI and to `web/model/model.json` for the browser.
+
+**pandas** (with **openpyxl** for `.xlsx`) is imported only in `data.load_panel` to read the Auckland panel workbook (`Panel` sheet, forecast rows dropped). Tabular IO fits council-style extracts better than hand-parsed CSV. Install openpyxl alongside pandas when you train from Excel; simulation output uses the stdlib `csv` module instead.
+
+**scikit-learn** is scoped to **baselines**, not the TFT. `RandomForestClassifier` and a persistence rule give the scorecard something familiar to compare against (`baselines.py`, wired from `train.py`). Forests need only snapshot features at the origin; they do not model 12-month futures the way the TFT does.
+
+**Python standard library** covers the rest of the backend: `unittest` in `tests/test_core.py`, `ThreadingHTTPServer` / `SimpleHTTPRequestHandler` for local hosting, `threading.Lock` so one seed refit at a time, `json` for payloads and exported bundles, and `pathlib` for paths. No Flask or FastAPI—the API is three JSON routes on the same process that serves static files.
+
+### Web front end and assets
+
+**HTML5 + CSS** (`index.html`, `styles.css`, `brand.css`, `kotahitanga.css`) deliver the portal and the TFT explainer page. **Google Fonts** (Fira Sans, Fira Mono) match a readable council/research tone. **Inline and DOM-built SVG** (including attention and score visuals in `app.js` and diagrams in `tft-explore.html`) replace Chart.js or D3: the plots are bespoke and must stay in sync with exported attention tensors.
+
+**JSON** is the interchange format end to end: uploaded whānau history, `model.json` (config, scaler, vocabularies, base64 float32 weights), `metrics.json`, `cohort.json`, and seed bundles under `web/model/seeds/`. Base64 keeps one file per seed easy to cache and deploy without a binary artifact pipeline in the browser.
+
+### Deployment
+
+**Vercel** (`pyproject.toml` / `web/pyproject.toml`, entrypoint `serve:Handler`) hosts the static site and reuses the same `Handler` class as local development. Production cannot refit arbitrary seeds without PyTorch on the platform, so published seeds are pre-trained bundles; the slider only triggers training when you run `python3 serve.py` locally. Torch is deliberately kept out of the Vercel function dependencies comment in `pyproject.toml` for that reason.
+
+### What we deliberately did not use
+
+- **No browser PyTorch or ONNX runtime**—inference runs in pure JS so the page stays fast and small after `loadModel`.
+- **No third-party TFT implementation**—the Lim et al. (2021) structure is coded twice (Python + JS) for reproducibility and parity tests.
+- **No SPA framework**—the dashboard is static HTML plus modules; seed changes and uploads are `fetch` calls to `/api/*`.
+
 ## Tiers
 
 1. Severely Deprived (Acute Homelessness)

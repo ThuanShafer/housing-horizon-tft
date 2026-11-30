@@ -12,41 +12,45 @@
 </head>
 <body>
   <a class="skip" href="#cohort">Skip to the whānau</a>
-  <div class="brand-strip" role="banner">
-    <a class="brand-lockup" href="https://www.aucklandcouncil.govt.nz/" target="_blank" rel="noopener noreferrer">
-      <img
-        class="brand-logo"
-        src="/assets/auckland-council-logo-reverse.svg"
-        width="325"
-        height="114"
-        alt="Te Kaunihera o Tāmaki Makaurau — Auckland Council"
-      >
-    </a>
-    <p class="brand-program">Housing Horizon<span class="brand-divider">·</span>research prototype</p>
+  <span id="site-top" class="site-top-anchor" aria-hidden="true"></span>
+  <div class="site-sticky">
+    <div class="brand-strip" role="banner">
+      <a class="brand-lockup" href="https://www.aucklandcouncil.govt.nz/" target="_blank" rel="noopener noreferrer">
+        <img
+          class="brand-logo"
+          src="/assets/auckland-council-logo-reverse.svg"
+          width="325"
+          height="114"
+          alt="Te Kaunihera o Tāmaki Makaurau — Auckland Council"
+        >
+      </a>
+      <p class="brand-program">Housing Horizon<span class="brand-divider"> · </span>Research Prototype</p>
+    </div>
+    <header class="top">
+      <div>
+        <p class="mark">Housing Horizon</p>
+        <h1>Read one whānau, then see the call.</h1>
+      </div>
+      <div class="seed-wrap">
+        <label class="seed" id="seed-line" for="seed-pick">
+          <span class="seed-readout">Seed <b id="seed-value">42</b></span>
+          <input id="seed-pick" type="range" min="0" max="100" step="1" value="42" aria-label="Seed for training and testing">
+          <span class="seed-scale"><span>0</span><span>100</span></span>
+        </label>
+        <p id="seed-status" class="seed-status" role="status"></p>
+      </div>
+    </header>
+    <nav class="jump" aria-label="Sections">
+      <div class="jump-tabs">
+        <a href="#cohort">1 Whānau</a>
+        <a href="#call">2 The call</a>
+        <a href="#score">3 Score</a>
+        <a href="#dictionary">4 Inputs</a>
+      </div>
+      <a class="tft-explore" href="explore">Explore more about this TFT</a>
+    </nav>
   </div>
-  <header class="top">
-    <div>
-      <p class="mark">Housing Horizon</p>
-      <h1>Read one whānau, then see the call.</h1>
-    </div>
-    <div class="seed-wrap">
-      <label class="seed" id="seed-line" for="seed-pick">
-        <span class="seed-readout">Seed <b id="seed-value">42</b></span>
-        <input id="seed-pick" type="range" min="0" max="100" step="1" value="42" aria-label="Seed for training and testing">
-        <span class="seed-scale"><span>0</span><span>100</span></span>
-      </label>
-      <p id="seed-status" class="seed-status" role="status"></p>
-    </div>
-  </header>
-  <nav class="jump" aria-label="Sections">
-    <div class="jump-tabs">
-      <a href="#cohort">1 Whānau</a>
-      <a href="#call">2 The call</a>
-      <a href="#score">3 Score</a>
-      <a href="#dictionary">4 Inputs</a>
-    </div>
-    <a class="tft-explore" href="explore">Explore more about this TFT</a>
-  </nav>
+  <div class="site-sticky-spacer" aria-hidden="true"></div>
 
   <section class="flow-wrap" aria-label="How a forecast is made">
     <ol class="flow" id="tft-flow">
