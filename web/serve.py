@@ -109,6 +109,10 @@ class Handler(SimpleHTTPRequestHandler):
             return
         if path in ("/explore", "/explore/"):
             self.path = "/tft-explore.html"
+            super().do_GET()
+            return
+        if path in ("/report", "/report/"):
+            self.path = "/report.html"
         super().do_GET()
 
     def do_POST(self):

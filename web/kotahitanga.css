@@ -47,7 +47,7 @@ body::before {
   }
 }
 
-body > *:not(.site-sticky):not(.site-sticky-spacer):not(.skip) {
+body > *:not(.site-sticky):not(.site-sticky-spacer):not(.skip):not(.viz-float-tip) {
   position: relative;
   z-index: 1;
 }
@@ -58,7 +58,14 @@ body > *:not(.site-sticky):not(.site-sticky-spacer):not(.skip) {
   padding-bottom: 0.5rem;
 }
 
-.brand-strip::before {
+.brand-head {
+  position: relative;
+  overflow: hidden;
+  padding-bottom: 0.15rem;
+}
+
+.brand-strip::before,
+.brand-head::before {
   content: "";
   position: absolute;
   right: -2rem;
@@ -73,7 +80,8 @@ body > *:not(.site-sticky):not(.site-sticky-spacer):not(.skip) {
   -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 35%);
 }
 
-.brand-strip::after {
+.brand-strip::after,
+.brand-head::after {
   content: "";
   position: absolute;
   left: 0;
@@ -94,8 +102,13 @@ body > *:not(.site-sticky):not(.site-sticky-spacer):not(.skip) {
   border-bottom: none;
 }
 
-.brand-strip {
+.brand-strip,
+.brand-head {
   border-bottom: none;
+}
+
+.brand-head {
+  overflow: visible;
 }
 
 .top {

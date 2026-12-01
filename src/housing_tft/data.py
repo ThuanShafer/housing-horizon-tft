@@ -15,7 +15,7 @@ from dataclasses import dataclass
 
 import numpy as np
 
-from housing_tft.calendar import year_month
+from housing_tft.calendar import national_macro, year_month
 from housing_tft.labels import tier_id
 from housing_tft.spec import (
     ALIASES,
@@ -82,6 +82,17 @@ class Scaler:
         )
 
 
+def resolve_headline_origin(grouped: dict[str, list[dict]], prefer: int = HEADLINE_ORIGIN) -> int:
+    """Latest origin with a full 12-month history and 12-month label horizon."""
+    sample = grouped[sorted(grouped)[0]]
+    origins = valid_origins([int(row["time_idx"]) for row in sample])
+    if not origins:
+        raise ValueError("panel has no valid TFT window (need 12 past + 12 future months)")
+    if prefer in origins:
+        return prefer
+    return max(origins)
+
+
 def assign_splits(ids: list[str], seed: int = 42, n_train: int = 300, n_val: int = 60) -> Split:
     rng = np.random.default_rng(seed)
     ordered = np.array(sorted(ids))
@@ -96,6 +107,130 @@ def assign_splits(ids: list[str], seed: int = 42, n_train: int = 300, n_val: int
     val = shuffled[:n_val]
     fit = shuffled[n_val:]
     return Split(fit=fit.tolist(), val=val.tolist(), test=test.tolist())
+
+
+def family_tier_counts(grouped: dict[str, list[dict]], ids: list[str], time_idx: int) -> list[int]:
+    """Whānau-level stability tier counts at one calendar month (tier index 0–4)."""
+    counts = [0] * 5
+    for wid in ids:
+        for row in grouped[wid]:
+            if int(row["time_idx"]) == time_idx:
+                counts[tier_id(row) - 1] += 1
+                break
+    return counts
+
+
+def _balance_pp(pool: list[int], test: list[int]) -> tuple[float, list[float]]:
+    n_pool, n_test = sum(pool), sum(test)
+    if n_pool < 1 or n_test < 1:
+        return 0.0, [0.0] * 5
+    deltas = [
+        abs(100.0 * pool[i] / n_pool - 100.0 * test[i] / n_test)
+        for i in range(5)
+    ]
+    return max(deltas), [round(v, 2) for v in deltas]
+
+
+def _panel_month_label(grouped: dict[str, list[dict]], time_idx: int) -> str:
+    for series in grouped.values():
+        for row in series:
+            if int(row["time_idx"]) == time_idx:
+                if "month" in row and isinstance(row["month"], str) and "-" in str(row["month"]):
+                    return str(row["month"])
+                return f"{int(row['year'])}-{int(row['month']):02d}"
+    from housing_tft.calendar import month_label as _fallback
+
+    return _fallback(time_idx)
+
+
+def build_split_diagnostics(
+    grouped: dict[str, list[dict]],
+    split: Split,
+    origin: int,
+    *,
+    fit_y_fut: np.ndarray | None = None,
+    class_counts_fit_windows: list[int] | None = None,
+    tier_labels: list[str] | None = None,
+) -> dict:
+    """Counts and balance checks for methods / report figures."""
+    from housing_tft.spec import TIERS
+
+    short = tier_labels or [t["short"] for t in TIERS]
+    fit_o = family_tier_counts(grouped, split.fit, origin)
+    val_o = family_tier_counts(grouped, split.val, origin)
+    test_o = family_tier_counts(grouped, split.test, origin)
+    pool_o = [a + b for a, b in zip(fit_o, val_o)]
+    h6 = origin + 6
+    fit_h = family_tier_counts(grouped, split.fit, h6)
+    val_h = family_tier_counts(grouped, split.val, h6)
+    test_h = family_tier_counts(grouped, split.test, h6)
+    pool_h = [a + b for a, b in zip(fit_h, val_h)]
+    max_o, delta_o = _balance_pp(pool_o, test_o)
+    max_h, delta_h = _balance_pp(pool_h, test_h)
+
+    def _pct(counts: list[int]) -> list[float]:
+        total = sum(counts) or 1
+        return [round(100.0 * c / total, 2) for c in counts]
+
+    horizon: list[dict] = []
+    if fit_y_fut is not None and len(fit_y_fut):
+        for step in range(fit_y_fut.shape[1]):
+            c = np.bincount(fit_y_fut[:, step], minlength=5)
+            total = int(c.sum())
+            horizon.append({
+                "step": step + 1,
+                "counts": [int(v) for v in c],
+                "share_pct": [round(100.0 * v / total, 2) if total else 0.0 for v in c],
+            })
+
+    window_counts = class_counts_fit_windows
+    class_weights: list[float] | None = None
+    if window_counts and len(window_counts) == 5:
+        counts = np.array(window_counts, dtype=np.float64)
+        raw = np.sqrt(counts.sum() / (5.0 * np.maximum(counts, 1.0)))
+        class_weights = [round(float(v), 4) for v in raw / raw.mean()]
+
+    return {
+        "tier_labels": short,
+        "families": {
+            "fit": len(split.fit),
+            "validation": len(split.val),
+            "train_pool": len(split.fit) + len(split.val),
+            "test": len(split.test),
+            "total": len(split.fit) + len(split.val) + len(split.test),
+        },
+        "at_origin": {
+            "time_idx": origin,
+            "label": _panel_month_label(grouped, origin),
+            "fit": fit_o,
+            "validation": val_o,
+            "train_pool": pool_o,
+            "test": test_o,
+            "share_pct": {
+                "train_pool": _pct(pool_o),
+                "test": _pct(test_o),
+            },
+            "max_abs_pp_vs_test": max_o,
+            "delta_pp_vs_test": delta_o,
+        },
+        "at_h6": {
+            "time_idx": h6,
+            "label": _panel_month_label(grouped, h6),
+            "fit": fit_h,
+            "validation": val_h,
+            "train_pool": pool_h,
+            "test": test_h,
+            "share_pct": {
+                "train_pool": _pct(pool_h),
+                "test": _pct(test_h),
+            },
+            "max_abs_pp_vs_test": max_h,
+            "delta_pp_vs_test": delta_h,
+        },
+        "class_counts_fit_windows": window_counts,
+        "class_weights_fit_windows": class_weights,
+        "fit_horizon_window_tiers": horizon,
+    }
 
 
 def group_rows(rows: list[dict]) -> dict[str, list[dict]]:
@@ -352,11 +487,36 @@ def _origin_from_row(row: dict) -> int | None:
     return None
 
 
+def _enrich_panel_row(row: dict) -> None:
+    """Fill calendar, macro, and workbook-only gaps (e.g. 100-whānau extract)."""
+    tid = int(row["time_idx"])
+    year, month_num = year_month(tid)
+    row.setdefault("year", year)
+    macro = national_macro(tid)
+    for key, value in macro.items():
+        if key not in row or _missing_cell(row.get(key)):
+            row[key] = value
+    if _missing_cell(row.get("major_event_context")):
+        event = str(macro.get("major_event_context", "none"))
+        row["major_event_context"] = "None" if event.lower() == "none" else event
+    defaults = {
+        "mortgage_payment": 0.0,
+        "local_eh_grants": float(row.get("local_homelessness_rate") or 0) * 120.0,
+        "local_service_spend": 1.0,
+    }
+    for key, value in defaults.items():
+        if key not in row or _missing_cell(row.get(key)):
+            row[key] = value
+
+
 def load_panel(path) -> list[dict]:
     """Read the attached workbook. Row 3 is the code name; row 4 is the unit line."""
     import pandas as pd
 
     frame = pd.read_excel(path, sheet_name="Panel", header=2, skiprows=[3])
+    frame = frame.rename(
+        columns={c: "justice_event" for c in frame.columns if str(c).strip().lower().startswith("justice_event")}
+    )
     if "row_type" in frame.columns:
         kind = frame["row_type"].astype(str).str.strip().str.lower()
         frame = frame.loc[kind != "forecast"].copy()
@@ -370,6 +530,7 @@ def load_panel(path) -> list[dict]:
             if _missing_cell(row.get(key)):
                 row[key] = "None"
         row["whanau_id"] = str(row["whanau_id"])
+        _enrich_panel_row(row)
         row["stability_tier"] = tier_id(row)
     return rows
 
@@ -390,6 +551,8 @@ def panel_calendar(rows: list[dict]) -> list:
     calendar = [None]
     for tick in range(1, max(by_time) + 1):
         row = by_time[tick]
+        if "month_of_year" not in row or _missing_cell(row.get("month_of_year")):
+            _enrich_panel_row(row)
         calendar.append({
             "time_idx": tick,
             "month": str(row["month"]),

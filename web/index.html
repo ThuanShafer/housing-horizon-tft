@@ -14,7 +14,7 @@
   <a class="skip" href="#cohort">Skip to the whānau</a>
   <span id="site-top" class="site-top-anchor" aria-hidden="true"></span>
   <div class="site-sticky">
-    <div class="brand-strip" role="banner">
+    <header class="brand-head" role="banner">
       <a class="brand-lockup" href="https://www.aucklandcouncil.govt.nz/" target="_blank" rel="noopener noreferrer">
         <img
           class="brand-logo"
@@ -24,21 +24,11 @@
           alt="Te Kaunihera o Tāmaki Makaurau — Auckland Council"
         >
       </a>
-      <p class="brand-program">Housing Horizon<span class="brand-divider"> · </span>Research Prototype</p>
-    </div>
-    <header class="top">
-      <div>
-        <p class="mark">Housing Horizon</p>
+      <div class="brand-title">
+        <p class="mark">Housing Horizon · Research Prototype</p>
         <h1>Read one whānau, then see the call.</h1>
       </div>
-      <div class="seed-wrap">
-        <label class="seed" id="seed-line" for="seed-pick">
-          <span class="seed-readout">Seed <b id="seed-value">42</b></span>
-          <input id="seed-pick" type="range" min="0" max="100" step="1" value="42" aria-label="Seed for training and testing">
-          <span class="seed-scale"><span>0</span><span>100</span></span>
-        </label>
-        <p id="seed-status" class="seed-status" role="status"></p>
-      </div>
+      <p class="header-seed" aria-live="polite">Seed <b id="seed-value">42</b></p>
     </header>
     <nav class="jump" aria-label="Sections">
       <div class="jump-tabs">
@@ -48,6 +38,7 @@
         <a href="#dictionary">4 Inputs</a>
       </div>
       <a class="tft-explore" href="explore">Explore more about this TFT</a>
+      <a class="tft-explore" href="report">Report figures</a>
     </nav>
   </div>
   <div class="site-sticky-spacer" aria-hidden="true"></div>
@@ -69,7 +60,11 @@
           <h2>Test whānau</h2>
           <p class="note">Search an id to load that forecast. The table narrows to the same family.</p>
         </div>
-        <p class="section-note" id="cohort-count"></p>
+        <div class="cohort-top-side">
+          <p class="section-note" id="cohort-count"></p>
+          <input id="seed-pick" type="range" min="0" max="100" step="1" value="42" aria-label="Seed for training and testing" hidden>
+          <p id="seed-status" class="seed-status" role="status" hidden></p>
+        </div>
       </div>
       <div class="finder">
         <div class="combo" id="whanau-combo">

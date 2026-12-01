@@ -1,0 +1,127 @@
+/* Evaluation charts on the report page — Auckland Council two-tone, Times */
+.report-page .report-chart-panel,
+.report-page .report-matrix,
+.report-page .report-tier-bars,
+.report-page .report-roc-legend {
+  font-family: var(--rp-font, "Times New Roman", Times, serif);
+}
+.report-page .report-chart-panel {
+  padding: 0.65rem 0.75rem;
+  background: var(--rp-card, #fff);
+  border: 1px solid var(--rp-line, #cbd5e1);
+  border-radius: 10px;
+}
+.report-page .report-matrix {
+  display: grid;
+  grid-template-columns: 5.5rem repeat(5, 1fr);
+  gap: 4px;
+  font-size: 0.78rem;
+}
+.report-page .report-matrix div {
+  min-height: 2.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--rp-font, "Times New Roman", Times, serif);
+  border-radius: 6px;
+}
+.report-page .report-matrix .h,
+.report-page .report-matrix .lab {
+  min-height: 2rem;
+  background: transparent;
+  color: var(--rp-muted, #475569);
+  font-family: var(--rp-font, "Times New Roman", Times, serif);
+  font-weight: 600;
+  font-size: 0.72rem;
+  text-align: center;
+  line-height: 1.15;
+  padding: 0.1rem;
+}
+.report-page .report-matrix .cell {
+  font-weight: 600;
+  border: 1px solid var(--rp-line, #cbd5e1);
+}
+.report-page .report-matrix-note {
+  margin: 0.45rem 0 0;
+  font-size: 0.76rem;
+  color: var(--rp-muted, #475569);
+}
+.report-page .report-roc-wrap {
+  max-width: 28rem;
+  margin: 0 auto;
+}
+.report-page .report-roc-wrap svg.report-roc {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.report-page .report-roc-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem 0.85rem;
+  justify-content: center;
+  margin-top: 0.5rem;
+  font-size: 0.76rem;
+  color: var(--rp-ink, #0f172a);
+}
+.report-page .report-roc-legend span::before {
+  content: "";
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 99px;
+  margin-right: 0.3rem;
+  vertical-align: middle;
+}
+.report-page .report-tier-bars {
+  display: grid;
+  gap: 0.42rem;
+}
+.report-page .report-tier-bars .row {
+  display: grid;
+  grid-template-columns: 6.5rem 1fr 1fr;
+  column-gap: 1.35rem;
+  row-gap: 0.45rem;
+  align-items: center;
+  font-size: 0.8rem;
+  color: var(--rp-ink, #0f172a);
+}
+.report-page .report-tier-bars .meter {
+  height: 0.9rem;
+  background: #e2e8f0;
+  border-radius: 99px;
+  overflow: hidden;
+}
+.report-page .report-tier-bars .meter i {
+  display: block;
+  height: 100%;
+}
+.report-page .report-tier-bars .meter.actual i {
+  background: var(--rp-ocean, #1e3d51);
+}
+.report-page .report-tier-bars .meter.pred i {
+  background: var(--rp-shore, #428fbf);
+}
+.report-page .report-chart-key {
+  display: flex;
+  gap: 1.2rem;
+  margin-top: 0.45rem;
+  font-size: 0.76rem;
+  color: var(--rp-muted, #475569);
+}
+.report-page .report-chart-key .actual::before,
+.report-page .report-chart-key .pred::before {
+  content: "";
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 3px;
+  margin-right: 0.3rem;
+  vertical-align: middle;
+}
+.report-page .report-chart-key .actual::before {
+  background: var(--rp-ocean, #1e3d51);
+}
+.report-page .report-chart-key .pred::before {
+  background: var(--rp-shore, #428fbf);
+}

@@ -1,19 +1,27 @@
 {
   "task": "Five-tier housing stability, Temporal Fusion Transformer",
-  "panel": "Workbook tft_synthetic_panel_for_500_whanau, 500 wh\u0101nau, observed 2022-01\u20132026-12.",
+  "panel": "panel_100.xlsx, 100 wh\u0101nau, observed 2023-12\u20132026-11. Split 80/20 train/test (seed 42).",
   "seed": 42,
   "inner_seed": 43,
   "families": {
-    "fit": 240,
-    "validation": 60,
-    "train_pool": 300,
-    "test": 200
+    "fit": 64,
+    "validation": 16,
+    "train_pool": 80,
+    "test": 20
+  },
+  "split_config": {
+    "panel": "data/panel_100.xlsx",
+    "n_whanau": 100,
+    "n_train": 80,
+    "n_val": 16,
+    "train_fraction": 0.8,
+    "test_fraction": 0.2
   },
   "headline_origin": {
-    "time_idx": 48,
-    "label": "2025-12",
-    "history": "2025-01\u20132025-12",
-    "forecast_through": "2026-12"
+    "time_idx": 24,
+    "label": "2025-11",
+    "history": "2024-12\u20132025-11",
+    "forecast_through": "2026-11"
   },
   "parameters": 490322,
   "config": {
@@ -25,138 +33,510 @@
     "decoder_len": 12
   },
   "class_counts_fit_windows": [
-    42,
-    2045,
-    63850,
-    12025,
-    37478
+    0,
+    188,
+    6800,
+    507,
+    3321
   ],
-  "best_val_macro_f1_h6": 0.6265548541042187,
-  "epochs_ran": 9,
+  "split_diagnostics": {
+    "tier_labels": [
+      "Severely Deprived",
+      "Unstable / Transitional",
+      "At Risk",
+      "Subsidised / Assisted",
+      "Stable / Market Secure"
+    ],
+    "families": {
+      "fit": 64,
+      "validation": 16,
+      "train_pool": 80,
+      "test": 20,
+      "total": 100
+    },
+    "at_origin": {
+      "time_idx": 24,
+      "label": "2025-11",
+      "fit": [
+        0,
+        1,
+        40,
+        3,
+        20
+      ],
+      "validation": [
+        0,
+        0,
+        5,
+        2,
+        9
+      ],
+      "train_pool": [
+        0,
+        1,
+        45,
+        5,
+        29
+      ],
+      "test": [
+        0,
+        1,
+        12,
+        1,
+        6
+      ],
+      "share_pct": {
+        "train_pool": [
+          0.0,
+          1.25,
+          56.25,
+          6.25,
+          36.25
+        ],
+        "test": [
+          0.0,
+          5.0,
+          60.0,
+          5.0,
+          30.0
+        ]
+      },
+      "max_abs_pp_vs_test": 6.25,
+      "delta_pp_vs_test": [
+        0.0,
+        3.75,
+        3.75,
+        1.25,
+        6.25
+      ]
+    },
+    "at_h6": {
+      "time_idx": 30,
+      "label": "2026-05",
+      "fit": [
+        0,
+        0,
+        46,
+        3,
+        15
+      ],
+      "validation": [
+        0,
+        0,
+        5,
+        2,
+        9
+      ],
+      "train_pool": [
+        0,
+        0,
+        51,
+        5,
+        24
+      ],
+      "test": [
+        0,
+        0,
+        13,
+        1,
+        6
+      ],
+      "share_pct": {
+        "train_pool": [
+          0.0,
+          0.0,
+          63.75,
+          6.25,
+          30.0
+        ],
+        "test": [
+          0.0,
+          0.0,
+          65.0,
+          5.0,
+          30.0
+        ]
+      },
+      "max_abs_pp_vs_test": 1.25,
+      "delta_pp_vs_test": [
+        0.0,
+        0.0,
+        1.25,
+        1.25,
+        0.0
+      ]
+    },
+    "class_counts_fit_windows": [
+      0,
+      188,
+      6800,
+      507,
+      3321
+    ],
+    "class_weights_fit_windows": [
+      4.3599,
+      0.318,
+      0.0529,
+      0.1936,
+      0.0757
+    ],
+    "fit_horizon_window_tiers": [
+      {
+        "step": 1,
+        "counts": [
+          0,
+          20,
+          479,
+          39,
+          294
+        ],
+        "share_pct": [
+          0.0,
+          2.4,
+          57.57,
+          4.69,
+          35.34
+        ]
+      },
+      {
+        "step": 2,
+        "counts": [
+          0,
+          20,
+          488,
+          39,
+          285
+        ],
+        "share_pct": [
+          0.0,
+          2.4,
+          58.65,
+          4.69,
+          34.25
+        ]
+      },
+      {
+        "step": 3,
+        "counts": [
+          0,
+          20,
+          499,
+          39,
+          274
+        ],
+        "share_pct": [
+          0.0,
+          2.4,
+          59.98,
+          4.69,
+          32.93
+        ]
+      },
+      {
+        "step": 4,
+        "counts": [
+          0,
+          19,
+          508,
+          39,
+          266
+        ],
+        "share_pct": [
+          0.0,
+          2.28,
+          61.06,
+          4.69,
+          31.97
+        ]
+      },
+      {
+        "step": 5,
+        "counts": [
+          0,
+          18,
+          518,
+          39,
+          257
+        ],
+        "share_pct": [
+          0.0,
+          2.16,
+          62.26,
+          4.69,
+          30.89
+        ]
+      },
+      {
+        "step": 6,
+        "counts": [
+          0,
+          17,
+          527,
+          39,
+          249
+        ],
+        "share_pct": [
+          0.0,
+          2.04,
+          63.34,
+          4.69,
+          29.93
+        ]
+      },
+      {
+        "step": 7,
+        "counts": [
+          0,
+          16,
+          533,
+          39,
+          244
+        ],
+        "share_pct": [
+          0.0,
+          1.92,
+          64.06,
+          4.69,
+          29.33
+        ]
+      },
+      {
+        "step": 8,
+        "counts": [
+          0,
+          13,
+          543,
+          39,
+          237
+        ],
+        "share_pct": [
+          0.0,
+          1.56,
+          65.26,
+          4.69,
+          28.49
+        ]
+      },
+      {
+        "step": 9,
+        "counts": [
+          0,
+          10,
+          551,
+          39,
+          232
+        ],
+        "share_pct": [
+          0.0,
+          1.2,
+          66.23,
+          4.69,
+          27.88
+        ]
+      },
+      {
+        "step": 10,
+        "counts": [
+          0,
+          7,
+          556,
+          39,
+          230
+        ],
+        "share_pct": [
+          0.0,
+          0.84,
+          66.83,
+          4.69,
+          27.64
+        ]
+      },
+      {
+        "step": 11,
+        "counts": [
+          0,
+          4,
+          563,
+          39,
+          226
+        ],
+        "share_pct": [
+          0.0,
+          0.48,
+          67.67,
+          4.69,
+          27.16
+        ]
+      },
+      {
+        "step": 12,
+        "counts": [
+          0,
+          4,
+          567,
+          39,
+          222
+        ],
+        "share_pct": [
+          0.0,
+          0.48,
+          68.15,
+          4.69,
+          26.68
+        ]
+      }
+    ]
+  },
+  "best_val_macro_f1_h6": 0.5282167334798913,
+  "epochs_ran": 13,
   "history": [
     {
       "epoch": 1,
-      "train_loss": 0.3324179096533372,
-      "val_loss": 0.1654088755448659,
-      "val_macro_f1_h6": 0.6139529120863431
+      "train_loss": 0.502988338470459,
+      "val_loss": 0.5872611265916091,
+      "val_macro_f1_h6": 0.23875821652015522
     },
     {
       "epoch": 2,
-      "train_loss": 0.15092021742382566,
-      "val_loss": 0.14049894235155605,
-      "val_macro_f1_h6": 0.6189989996614275
+      "train_loss": 0.20518431984461272,
+      "val_loss": 0.34443711088253903,
+      "val_macro_f1_h6": 0.4352758352758353
     },
     {
       "epoch": 3,
-      "train_loss": 0.11433665894710265,
-      "val_loss": 0.12674361268679302,
-      "val_macro_f1_h6": 0.6226134203962861
+      "train_loss": 0.14284159873540586,
+      "val_loss": 0.3903018794953823,
+      "val_macro_f1_h6": 0.46750070685575673
     },
     {
       "epoch": 4,
-      "train_loss": 0.09748584577092179,
-      "val_loss": 0.12562293000854888,
-      "val_macro_f1_h6": 0.6265548541042187
+      "train_loss": 0.11845931353477332,
+      "val_loss": 0.2371599952188822,
+      "val_macro_f1_h6": 0.5079141471194099
     },
     {
       "epoch": 5,
-      "train_loss": 0.08258678693626378,
-      "val_loss": 0.13332154317213607,
-      "val_macro_f1_h6": 0.5986141479820505
+      "train_loss": 0.0970260753081395,
+      "val_loss": 0.24589171518500036,
+      "val_macro_f1_h6": 0.5138461538461538
     },
     {
       "epoch": 6,
-      "train_loss": 0.0726329020148999,
-      "val_loss": 0.12249077308822323,
-      "val_macro_f1_h6": 0.6223162744126377
+      "train_loss": 0.08990608843473288,
+      "val_loss": 0.17054254060181287,
+      "val_macro_f1_h6": 0.5162452894826995
     },
     {
       "epoch": 7,
-      "train_loss": 0.06572579140061731,
-      "val_loss": 0.12424831786402711,
-      "val_macro_f1_h6": 0.5766444205908768
+      "train_loss": 0.07795767199534637,
+      "val_loss": 0.18430496659129858,
+      "val_macro_f1_h6": 0.5282167334798913
     },
     {
       "epoch": 8,
-      "train_loss": 0.05846722244142412,
-      "val_loss": 0.12546978728459762,
-      "val_macro_f1_h6": 0.5842845945710486
+      "train_loss": 0.06687352949610123,
+      "val_loss": 0.1616544143225138,
+      "val_macro_f1_h6": 0.5259758272240935
     },
     {
       "epoch": 9,
-      "train_loss": 0.05430710347923073,
-      "val_loss": 0.13622310873087462,
-      "val_macro_f1_h6": 0.5650768801545176
+      "train_loss": 0.06002406202829801,
+      "val_loss": 0.1465015675012882,
+      "val_macro_f1_h6": 0.5218671638912107
+    },
+    {
+      "epoch": 10,
+      "train_loss": 0.05196507103168047,
+      "val_loss": 0.1622571893609487,
+      "val_macro_f1_h6": 0.5195988829652196
+    },
+    {
+      "epoch": 11,
+      "train_loss": 0.0539895617044889,
+      "val_loss": 0.15730908484413073,
+      "val_macro_f1_h6": 0.505323868677906
+    },
+    {
+      "epoch": 12,
+      "train_loss": 0.046918473564661466,
+      "val_loss": 0.16147339387008777,
+      "val_macro_f1_h6": 0.5032098765432099
+    },
+    {
+      "epoch": 13,
+      "train_loss": 0.042217893669238456,
+      "val_loss": 0.18343609141615722,
+      "val_macro_f1_h6": 0.5132517935589899
     }
   ],
   "test_origin": {
     "now": {
-      "n": 200,
-      "accuracy": 0.955,
-      "macro_f1": 0.781610800744879,
+      "n": 20,
+      "accuracy": 0.8,
+      "macro_f1": 0.5214285714285715,
       "precision": [
         0.0,
+        0.0,
         1.0,
-        0.9444444444444444,
         1.0,
-        0.9583333333333334
+        0.6
       ],
       "recall": [
         0.0,
+        0.0,
+        0.75,
         1.0,
-        0.9550561797752809,
-        1.0,
-        0.9583333333333334
+        1.0
       ],
       "f1": [
         0.0,
+        0.0,
+        0.8571428571428571,
         1.0,
-        0.9497206703910613,
-        1.0,
-        0.9583333333333334
+        0.7499999999999999
       ],
       "support": [
+        0,
         1,
-        4,
-        89,
-        10,
-        96
+        12,
+        1,
+        6
       ],
       "confusion": [
         [
           0,
           0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          9,
+          0,
+          3
+        ],
+        [
+          0,
+          0,
+          0,
           1,
-          0,
-          0
-        ],
-        [
-          0,
-          4,
-          0,
-          0,
           0
         ],
         [
           0,
           0,
-          85,
-          0,
-          4
-        ],
-        [
           0,
           0,
-          0,
-          10,
-          0
-        ],
-        [
-          0,
-          0,
-          4,
-          0,
-          92
+          6
         ]
       ],
       "labels": [
@@ -168,36 +548,36 @@
       ]
     },
     "h3": {
-      "n": 200,
-      "accuracy": 0.865,
-      "macro_f1": 0.6210049747489719,
+      "n": 20,
+      "accuracy": 0.85,
+      "macro_f1": 0.5298461538461539,
       "precision": [
         0.0,
-        0.25,
-        0.8765432098765432,
+        0.0,
+        0.9166666666666666,
         1.0,
-        0.8910891089108911
+        0.7142857142857143
       ],
       "recall": [
         0.0,
-        0.6666666666666666,
-        0.8255813953488372,
+        0.0,
+        0.8461538461538461,
         1.0,
-        0.8910891089108911
+        0.8333333333333334
       ],
       "f1": [
         0.0,
-        0.36363636363636365,
-        0.8502994011976048,
+        0.0,
+        0.8799999999999999,
         1.0,
-        0.8910891089108911
+        0.7692307692307692
       ],
       "support": [
         0,
-        3,
-        86,
-        10,
-        101
+        0,
+        13,
+        1,
+        6
       ],
       "confusion": [
         [
@@ -209,31 +589,31 @@
         ],
         [
           0,
-          2,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          11,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
           1,
           0,
-          0
-        ],
-        [
-          0,
-          4,
-          71,
-          0,
-          11
-        ],
-        [
-          0,
-          0,
-          0,
-          10,
-          0
-        ],
-        [
-          0,
-          2,
-          9,
-          0,
-          90
+          5
         ]
       ],
       "labels": [
@@ -245,72 +625,72 @@
       ]
     },
     "h6": {
-      "n": 200,
-      "accuracy": 0.815,
-      "macro_f1": 0.5655064935064935,
+      "n": 20,
+      "accuracy": 0.8,
+      "macro_f1": 0.5025641025641026,
       "precision": [
         0.0,
-        0.14285714285714285,
-        0.7951807228915663,
+        0.0,
+        0.8461538461538461,
         1.0,
-        0.86
+        0.6666666666666666
       ],
       "recall": [
         0.0,
-        0.25,
-        0.7764705882352941,
+        0.0,
+        0.8461538461538461,
         1.0,
-        0.86
+        0.6666666666666666
       ],
       "f1": [
         0.0,
-        0.18181818181818182,
-        0.7857142857142857,
+        0.0,
+        0.8461538461538461,
         1.0,
-        0.8599999999999999
+        0.6666666666666666
       ],
       "support": [
+        0,
+        0,
+        13,
         1,
-        4,
-        85,
-        10,
-        100
+        6
       ],
       "confusion": [
         [
           0,
           0,
-          1,
+          0,
           0,
           0
         ],
         [
           0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          11,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
           1,
+          0
+        ],
+        [
+          0,
+          0,
           2,
           0,
-          1
-        ],
-        [
-          0,
-          6,
-          66,
-          0,
-          13
-        ],
-        [
-          0,
-          0,
-          0,
-          10,
-          0
-        ],
-        [
-          0,
-          0,
-          14,
-          0,
-          86
+          4
         ]
       ],
       "labels": [
@@ -322,36 +702,36 @@
       ]
     },
     "h12": {
-      "n": 200,
-      "accuracy": 0.795,
-      "macro_f1": 0.590492569800876,
+      "n": 20,
+      "accuracy": 1.0,
+      "macro_f1": 0.6,
       "precision": [
         0.0,
-        0.2857142857142857,
-        0.7386363636363636,
+        0.0,
         1.0,
-        0.8631578947368421
+        1.0,
+        1.0
       ],
       "recall": [
         0.0,
-        0.5,
-        0.7926829268292683,
+        0.0,
         1.0,
-        0.7884615384615384
+        1.0,
+        1.0
       ],
       "f1": [
         0.0,
-        0.36363636363636365,
-        0.7647058823529412,
+        0.0,
         1.0,
-        0.8241206030150754
+        1.0,
+        1.0
       ],
       "support": [
         0,
-        4,
-        82,
-        10,
-        104
+        0,
+        15,
+        1,
+        4
       ],
       "confusion": [
         [
@@ -363,31 +743,31 @@
         ],
         [
           0,
-          2,
-          2,
+          0,
+          0,
           0,
           0
         ],
         [
           0,
-          4,
-          65,
           0,
-          13
-        ],
-        [
+          15,
           0,
-          0,
-          0,
-          10,
           0
         ],
         [
+          0,
+          0,
           0,
           1,
-          21,
+          0
+        ],
+        [
           0,
-          82
+          0,
+          0,
+          0,
+          4
         ]
       ],
       "labels": [
@@ -400,19 +780,19 @@
     }
   },
   "test_all_windows_macro_f1": {
-    "h3": 0.6513483373884834,
-    "h6": 0.6237069843697329,
-    "h12": 0.5912074533875342
+    "h3": 0.5309226845543794,
+    "h6": 0.496628387689481,
+    "h12": 0.5202020202020201
   },
   "baselines_h6": {
     "majority": {
-      "n": 200,
-      "accuracy": 0.425,
-      "macro_f1": 0.11929824561403508,
+      "n": 20,
+      "accuracy": 0.65,
+      "macro_f1": 0.1575757575757576,
       "precision": [
         0.0,
         0.0,
-        0.425,
+        0.65,
         0.0,
         0.0
       ],
@@ -426,18 +806,39 @@
       "f1": [
         0.0,
         0.0,
-        0.5964912280701754,
+        0.787878787878788,
         0.0,
         0.0
       ],
       "support": [
+        0,
+        0,
+        13,
         1,
-        4,
-        85,
-        10,
-        100
+        6
       ],
       "confusion": [
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          13,
+          0,
+          0
+        ],
         [
           0,
           0,
@@ -448,28 +849,7 @@
         [
           0,
           0,
-          4,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          85,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          10,
-          0,
-          0
-        ],
-        [
-          0,
-          0,
-          100,
+          6,
           0,
           0
         ]
@@ -483,72 +863,72 @@
       ]
     },
     "persistence": {
-      "n": 200,
-      "accuracy": 0.82,
-      "macro_f1": 0.5326061459066385,
+      "n": 20,
+      "accuracy": 0.85,
+      "macro_f1": 0.5426666666666666,
       "precision": [
         0.0,
         0.0,
-        0.797752808988764,
+        0.9166666666666666,
         1.0,
-        0.8645833333333334
+        0.8333333333333334
       ],
       "recall": [
         0.0,
         0.0,
-        0.8352941176470589,
+        0.8461538461538461,
         1.0,
-        0.83
+        0.8333333333333334
       ],
       "f1": [
         0.0,
         0.0,
-        0.8160919540229884,
+        0.8799999999999999,
         1.0,
-        0.8469387755102041
+        0.8333333333333334
       ],
       "support": [
+        0,
+        0,
+        13,
         1,
-        4,
-        85,
-        10,
-        100
+        6
       ],
       "confusion": [
         [
           0,
           0,
-          1,
+          0,
           0,
           0
         ],
         [
-          1,
-          0,
-          1,
-          0,
-          2
-        ],
-        [
-          0,
-          3,
-          71,
-          0,
-          11
-        ],
-        [
           0,
           0,
           0,
-          10,
+          0,
           0
         ],
         [
           0,
           1,
-          16,
+          11,
           0,
-          83
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          1,
+          0,
+          5
         ]
       ],
       "labels": [
@@ -560,72 +940,72 @@
       ]
     },
     "last_month_linear": {
-      "n": 200,
-      "accuracy": 0.765,
-      "macro_f1": 0.5474318744838975,
+      "n": 20,
+      "accuracy": 0.7,
+      "macro_f1": 0.21774193548387094,
       "precision": [
         0.0,
-        0.16666666666666666,
-        0.7386363636363636,
-        1.0,
-        0.8020833333333334
+        0.0,
+        0.7222222222222222,
+        0.0,
+        0.5
       ],
       "recall": [
         0.0,
-        0.25,
-        0.7647058823529411,
+        0.0,
         1.0,
-        0.77
+        0.0,
+        0.16666666666666666
       ],
       "f1": [
         0.0,
-        0.2,
-        0.7514450867052023,
-        1.0,
-        0.7857142857142857
+        0.0,
+        0.8387096774193548,
+        0.0,
+        0.25
       ],
       "support": [
+        0,
+        0,
+        13,
         1,
-        4,
-        85,
-        10,
-        100
+        6
       ],
       "confusion": [
         [
           0,
           0,
-          1,
+          0,
           0,
           0
         ],
         [
           0,
-          1,
-          0,
-          0,
-          3
-        ],
-        [
-          0,
-          4,
-          65,
-          0,
-          16
-        ],
-        [
           0,
           0,
           0,
-          10,
           0
         ],
         [
           0,
-          1,
-          22,
           0,
-          77
+          13,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          5,
+          0,
+          1
         ]
       ],
       "labels": [
@@ -637,72 +1017,72 @@
       ]
     },
     "last_month_plus_deltas_linear": {
-      "n": 200,
-      "accuracy": 0.75,
-      "macro_f1": 0.5015318306249636,
+      "n": 20,
+      "accuracy": 0.65,
+      "macro_f1": 0.3350574712643678,
       "precision": [
         0.0,
         0.0,
-        0.7065217391304348,
-        1.0,
-        0.7978723404255319
+        0.6875,
+        0.5,
+        0.5
       ],
       "recall": [
         0.0,
         0.0,
-        0.7647058823529411,
+        0.8461538461538461,
         1.0,
-        0.75
+        0.16666666666666666
       ],
       "f1": [
         0.0,
         0.0,
-        0.7344632768361581,
-        1.0,
-        0.7731958762886597
+        0.7586206896551724,
+        0.6666666666666666,
+        0.25
       ],
       "support": [
+        0,
+        0,
+        13,
         1,
-        4,
-        85,
-        10,
-        100
+        6
       ],
       "confusion": [
         [
           0,
           0,
-          1,
+          0,
           0,
           0
         ],
         [
           0,
           0,
-          2,
-          0,
-          2
-        ],
-        [
-          0,
-          3,
-          65,
-          0,
-          17
-        ],
-        [
           0,
           0,
-          0,
-          10,
           0
         ],
         [
           0,
-          1,
-          24,
           0,
-          75
+          11,
+          1,
+          1
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          0,
+          5,
+          0,
+          1
         ]
       ],
       "labels": [
@@ -717,72 +1097,72 @@
   "ablation_h6": {
     "note": "Gambling share set to 0, justice event set to 0, and prior justice history set to no at evaluation. The model was not retrained.",
     "full": {
-      "n": 200,
-      "accuracy": 0.815,
-      "macro_f1": 0.5655064935064935,
+      "n": 20,
+      "accuracy": 0.8,
+      "macro_f1": 0.5025641025641026,
       "precision": [
         0.0,
-        0.14285714285714285,
-        0.7951807228915663,
+        0.0,
+        0.8461538461538461,
         1.0,
-        0.86
+        0.6666666666666666
       ],
       "recall": [
         0.0,
-        0.25,
-        0.7764705882352941,
+        0.0,
+        0.8461538461538461,
         1.0,
-        0.86
+        0.6666666666666666
       ],
       "f1": [
         0.0,
-        0.18181818181818182,
-        0.7857142857142857,
+        0.0,
+        0.8461538461538461,
         1.0,
-        0.8599999999999999
+        0.6666666666666666
       ],
       "support": [
+        0,
+        0,
+        13,
         1,
-        4,
-        85,
-        10,
-        100
+        6
       ],
       "confusion": [
         [
           0,
           0,
-          1,
+          0,
           0,
           0
         ],
         [
           0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          11,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
           1,
+          0
+        ],
+        [
+          0,
+          0,
           2,
           0,
-          1
-        ],
-        [
-          0,
-          6,
-          66,
-          0,
-          13
-        ],
-        [
-          0,
-          0,
-          0,
-          10,
-          0
-        ],
-        [
-          0,
-          0,
-          14,
-          0,
-          86
+          4
         ]
       ],
       "labels": [
@@ -794,72 +1174,72 @@
       ]
     },
     "without_gambling_and_justice": {
-      "n": 200,
-      "accuracy": 0.81,
-      "macro_f1": 0.562943722943723,
+      "n": 20,
+      "accuracy": 0.8,
+      "macro_f1": 0.5025641025641026,
       "precision": [
         0.0,
-        0.14285714285714285,
-        0.8,
+        0.0,
+        0.8461538461538461,
         1.0,
-        0.8446601941747572
+        0.6666666666666666
       ],
       "recall": [
         0.0,
-        0.25,
-        0.7529411764705882,
+        0.0,
+        0.8461538461538461,
         1.0,
-        0.87
+        0.6666666666666666
       ],
       "f1": [
         0.0,
-        0.18181818181818182,
-        0.7757575757575759,
+        0.0,
+        0.8461538461538461,
         1.0,
-        0.8571428571428571
+        0.6666666666666666
       ],
       "support": [
+        0,
+        0,
+        13,
         1,
-        4,
-        85,
-        10,
-        100
+        6
       ],
       "confusion": [
         [
           0,
           0,
-          1,
+          0,
           0,
           0
         ],
         [
           0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          11,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
           1,
+          0
+        ],
+        [
+          0,
+          0,
           2,
           0,
-          1
-        ],
-        [
-          0,
-          6,
-          64,
-          0,
-          15
-        ],
-        [
-          0,
-          0,
-          0,
-          10,
-          0
-        ],
-        [
-          0,
-          0,
-          13,
-          0,
-          87
+          4
         ]
       ],
       "labels": [
@@ -874,107 +1254,27 @@
   "by_ethnicity_h6": [
     {
       "ethnicity": "Asian",
-      "n": 58,
-      "macro_f1": 0.5351887152115898,
-      "accuracy": 0.8275862068965517,
+      "n": 6,
+      "macro_f1": 0.3314285714285714,
+      "accuracy": 0.8333333333333334,
       "recall": [
         0.0,
         0.0,
-        0.8095238095238095,
         1.0,
-        0.9
+        0.0,
+        0.6666666666666666
       ],
       "support": [
         0,
+        0,
         3,
-        21,
-        4,
-        30
+        0,
+        3
       ]
     },
     {
       "ethnicity": "Asian;European",
-      "n": 14,
-      "macro_f1": 0.4424242424242424,
-      "accuracy": 0.6428571428571429,
-      "recall": [
-        0.0,
-        1.0,
-        0.7142857142857143,
-        0.0,
-        0.5
-      ],
-      "support": [
-        0,
-        1,
-        7,
-        0,
-        6
-      ]
-    },
-    {
-      "ethnicity": "European",
-      "n": 67,
-      "macro_f1": 0.5517837837837838,
-      "accuracy": 0.8805970149253731,
-      "recall": [
-        0.0,
-        0.0,
-        0.7777777777777778,
-        1.0,
-        0.9444444444444444
-      ],
-      "support": [
-        0,
-        0,
-        27,
-        4,
-        36
-      ]
-    },
-    {
-      "ethnicity": "MELAA",
       "n": 2,
-      "macro_f1": 0.0,
-      "accuracy": 0.0,
-      "recall": [
-        0.0,
-        0.0,
-        0.0,
-        0.0,
-        0.0
-      ],
-      "support": [
-        1,
-        0,
-        0,
-        0,
-        1
-      ]
-    },
-    {
-      "ethnicity": "M\u0101ori",
-      "n": 26,
-      "macro_f1": 0.3138461538461539,
-      "accuracy": 0.7692307692307693,
-      "recall": [
-        0.0,
-        0.0,
-        0.7692307692307693,
-        0.0,
-        0.7692307692307693
-      ],
-      "support": [
-        0,
-        0,
-        13,
-        0,
-        13
-      ]
-    },
-    {
-      "ethnicity": "M\u0101ori;European",
-      "n": 5,
       "macro_f1": 0.4,
       "accuracy": 1.0,
       "recall": [
@@ -989,11 +1289,31 @@
         0,
         1,
         0,
-        4
+        1
       ]
     },
     {
-      "ethnicity": "M\u0101ori;Pacific",
+      "ethnicity": "European",
+      "n": 3,
+      "macro_f1": 0.2,
+      "accuracy": 1.0,
+      "recall": [
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0
+      ],
+      "support": [
+        0,
+        0,
+        3,
+        0,
+        0
+      ]
+    },
+    {
+      "ethnicity": "MELAA",
       "n": 2,
       "macro_f1": 0.2,
       "accuracy": 1.0,
@@ -1013,63 +1333,63 @@
       ]
     },
     {
-      "ethnicity": "Other",
-      "n": 1,
-      "macro_f1": 0.2,
-      "accuracy": 1.0,
+      "ethnicity": "M\u0101ori",
+      "n": 4,
+      "macro_f1": 0.29333333333333333,
+      "accuracy": 0.75,
       "recall": [
         0.0,
         0.0,
-        0.0,
+        0.6666666666666666,
         0.0,
         1.0
       ],
       "support": [
         0,
         0,
-        0,
+        3,
         0,
         1
       ]
     },
     {
-      "ethnicity": "Pacific",
-      "n": 22,
-      "macro_f1": 0.5170868347338936,
-      "accuracy": 0.7727272727272727,
+      "ethnicity": "M\u0101ori;Pacific",
+      "n": 1,
+      "macro_f1": 0.0,
+      "accuracy": 0.0,
       "recall": [
         0.0,
         0.0,
-        0.7272727272727273,
-        1.0,
-        0.7777777777777778
-      ],
-      "support": [
-        0,
-        0,
-        11,
-        2,
-        9
-      ]
-    },
-    {
-      "ethnicity": "Pacific;European",
-      "n": 3,
-      "macro_f1": 0.16,
-      "accuracy": 0.6666666666666666,
-      "recall": [
         0.0,
-        0.0,
-        0.6666666666666666,
         0.0,
         0.0
       ],
       "support": [
         0,
         0,
-        3,
+        1,
         0,
         0
+      ]
+    },
+    {
+      "ethnicity": "Pacific",
+      "n": 2,
+      "macro_f1": 0.2,
+      "accuracy": 0.5,
+      "recall": [
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0
+      ],
+      "support": [
+        0,
+        0,
+        0,
+        1,
+        1
       ]
     }
   ],
@@ -1080,77 +1400,77 @@
         "domain": "Housing",
         "role": "static",
         "sensitive": false,
-        "weight": 0.3652711510658264
+        "weight": 0.2070433795452118
       },
       {
         "name": "local_board",
         "domain": "Area",
         "role": "static",
         "sensitive": false,
-        "weight": 0.09317315369844437
-      },
-      {
-        "name": "household_size_start",
-        "domain": "Household",
-        "role": "static",
-        "sensitive": false,
-        "weight": 0.08845017105340958
-      },
-      {
-        "name": "whanau_type",
-        "domain": "Household",
-        "role": "static",
-        "sensitive": false,
-        "weight": 0.08251115679740906
-      },
-      {
-        "name": "dependants_count",
-        "domain": "Household",
-        "role": "static",
-        "sensitive": false,
-        "weight": 0.07135797291994095
-      },
-      {
-        "name": "disability",
-        "domain": "Health",
-        "role": "static",
-        "sensitive": false,
-        "weight": 0.06763043999671936
+        "weight": 0.15416079759597778
       },
       {
         "name": "nzdep_decile",
         "domain": "Area",
         "role": "static",
         "sensitive": false,
-        "weight": 0.06454166024923325
+        "weight": 0.15091024339199066
       },
       {
-        "name": "sole_parent",
+        "name": "disability",
+        "domain": "Health",
+        "role": "static",
+        "sensitive": false,
+        "weight": 0.13003210723400116
+      },
+      {
+        "name": "household_size_start",
         "domain": "Household",
         "role": "static",
         "sensitive": false,
-        "weight": 0.0546279177069664
+        "weight": 0.07948896288871765
+      },
+      {
+        "name": "dependants_count",
+        "domain": "Household",
+        "role": "static",
+        "sensitive": false,
+        "weight": 0.05741472914814949
       },
       {
         "name": "residency_status",
         "domain": "Demographic",
         "role": "static",
         "sensitive": false,
-        "weight": 0.03897179290652275
+        "weight": 0.054997365921735764
+      },
+      {
+        "name": "whanau_type",
+        "domain": "Household",
+        "role": "static",
+        "sensitive": false,
+        "weight": 0.05379914119839668
       },
       {
         "name": "age_band",
         "domain": "Demographic",
         "role": "static",
         "sensitive": false,
-        "weight": 0.036806851625442505
+        "weight": 0.05238204076886177
       },
       {
         "name": "prior_justice_history",
         "domain": "Justice",
         "role": "static",
         "sensitive": true,
-        "weight": 0.036657676100730896
+        "weight": 0.03369976207613945
+      },
+      {
+        "name": "sole_parent",
+        "domain": "Household",
+        "role": "static",
+        "sensitive": false,
+        "weight": 0.02607150934636593
       }
     ],
     "history": [
@@ -1159,259 +1479,259 @@
         "domain": "Housing",
         "role": "observed",
         "sensitive": false,
-        "weight": 0.40979382395744324
-      },
-      {
-        "name": "emergency_accommodation_type",
-        "domain": "Service / Policy",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.13896454870700836
-      },
-      {
-        "name": "rent_arrears",
-        "domain": "Housing",
-        "role": "outcome",
-        "sensitive": false,
-        "weight": 0.03308736905455589
-      },
-      {
-        "name": "deprivation_category",
-        "domain": "Housing",
-        "role": "outcome",
-        "sensitive": false,
-        "weight": 0.03133576735854149
-      },
-      {
-        "name": "local_median_rent",
-        "domain": "Area",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.027372051030397415
-      },
-      {
-        "name": "emergency_housing_stay",
-        "domain": "Housing",
-        "role": "outcome",
-        "sensitive": false,
-        "weight": 0.02603757753968239
-      },
-      {
-        "name": "essential_spend_share",
-        "domain": "Socio-economic",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.023810632526874542
-      },
-      {
-        "name": "gambling_spend_share",
-        "domain": "Behavioural",
-        "role": "observed",
-        "sensitive": true,
-        "weight": 0.02038596197962761
-      },
-      {
-        "name": "ocr_rate",
-        "domain": "Macro & Events",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.01904953084886074
-      },
-      {
-        "name": "moves_12m",
-        "domain": "Housing",
-        "role": "outcome",
-        "sensitive": false,
-        "weight": 0.016776833683252335
-      },
-      {
-        "name": "natural_disaster_severity",
-        "domain": "Macro & Events",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.01556598860770464
-      },
-      {
-        "name": "household_size_change",
-        "domain": "Household",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.013301386497914791
-      },
-      {
-        "name": "month_of_year",
-        "domain": "Temporal",
-        "role": "known",
-        "sensitive": false,
-        "weight": 0.012696383520960808
-      },
-      {
-        "name": "weekly_income",
-        "domain": "Socio-economic",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.012364962138235569
-      },
-      {
-        "name": "local_eh_grants",
-        "domain": "Area",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.011712939478456974
-      },
-      {
-        "name": "pandemic_restriction_level",
-        "domain": "Macro & Events",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.01153657864779234
-      },
-      {
-        "name": "justice_event",
-        "domain": "Justice",
-        "role": "observed",
-        "sensitive": true,
-        "weight": 0.011316053569316864
-      },
-      {
-        "name": "local_price_to_income",
-        "domain": "Area",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.01093578152358532
-      },
-      {
-        "name": "public_holidays",
-        "domain": "Temporal",
-        "role": "known",
-        "sensitive": false,
-        "weight": 0.01092252042144537
-      },
-      {
-        "name": "unemployment_rate",
-        "domain": "Macro & Events",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.010533901862800121
-      },
-      {
-        "name": "school_holiday",
-        "domain": "Temporal",
-        "role": "known",
-        "sensitive": false,
-        "weight": 0.010316581465303898
-      },
-      {
-        "name": "lease_months_remaining",
-        "domain": "Housing",
-        "role": "known",
-        "sensitive": false,
-        "weight": 0.010299943387508392
-      },
-      {
-        "name": "main_benefit",
-        "domain": "Socio-economic",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.009857368655502796
-      },
-      {
-        "name": "petrol_price",
-        "domain": "Macro & Events",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.009600909426808357
-      },
-      {
-        "name": "debt_balance",
-        "domain": "Socio-economic",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.009586798958480358
+        "weight": 0.5160642266273499
       },
       {
         "name": "planned_support_places",
         "domain": "Service / Policy",
         "role": "known",
         "sensitive": false,
-        "weight": 0.008063222281634808
+        "weight": 0.03693665191531181
       },
       {
         "name": "cpi_inflation_annual",
         "domain": "Macro & Events",
         "role": "observed",
         "sensitive": false,
-        "weight": 0.007869189605116844
+        "weight": 0.03271843492984772
       },
       {
-        "name": "benefit_indexation",
-        "domain": "Service / Policy",
-        "role": "known",
+        "name": "debt_balance",
+        "domain": "Socio-economic",
+        "role": "observed",
         "sensitive": false,
-        "weight": 0.007809572387486696
+        "weight": 0.030458800494670868
       },
       {
-        "name": "quarter",
+        "name": "natural_disaster_severity",
+        "domain": "Macro & Events",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.028606336563825607
+      },
+      {
+        "name": "emergency_accommodation_type",
+        "domain": "Service / Policy",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.026340782642364502
+      },
+      {
+        "name": "school_holiday",
         "domain": "Temporal",
         "role": "known",
         "sensitive": false,
-        "weight": 0.007756231818348169
+        "weight": 0.023295613005757332
       },
       {
-        "name": "local_service_spend",
+        "name": "local_median_rent",
         "domain": "Area",
         "role": "observed",
         "sensitive": false,
-        "weight": 0.006994921248406172
+        "weight": 0.02280491404235363
+      },
+      {
+        "name": "public_holidays",
+        "domain": "Temporal",
+        "role": "known",
+        "sensitive": false,
+        "weight": 0.021118130534887314
+      },
+      {
+        "name": "emergency_housing_stay",
+        "domain": "Housing",
+        "role": "outcome",
+        "sensitive": false,
+        "weight": 0.019835177809000015
       },
       {
         "name": "hourly_wage",
         "domain": "Socio-economic",
         "role": "observed",
         "sensitive": false,
-        "weight": 0.006915676407516003
+        "weight": 0.015450713224709034
       },
       {
-        "name": "substance_service_contact",
-        "domain": "Health",
-        "role": "observed",
-        "sensitive": true,
-        "weight": 0.006523407995700836
-      },
-      {
-        "name": "local_affordability_index",
+        "name": "local_price_to_income",
         "domain": "Area",
         "role": "observed",
         "sensitive": false,
-        "weight": 0.006459273397922516
-      },
-      {
-        "name": "mortgage_payment",
-        "domain": "Housing",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.00625980831682682
-      },
-      {
-        "name": "persons_per_bedroom",
-        "domain": "Housing",
-        "role": "outcome",
-        "sensitive": false,
-        "weight": 0.0061980560421943665
-      },
-      {
-        "name": "disaster_displaced",
-        "domain": "Housing",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.006139303091913462
+        "weight": 0.015332323499023914
       },
       {
         "name": "local_homelessness_rate",
         "domain": "Area",
         "role": "observed",
         "sensitive": false,
-        "weight": 0.005848750472068787
+        "weight": 0.015044421888887882
+      },
+      {
+        "name": "moves_12m",
+        "domain": "Housing",
+        "role": "outcome",
+        "sensitive": false,
+        "weight": 0.013731749728322029
+      },
+      {
+        "name": "main_benefit",
+        "domain": "Socio-economic",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.013127202168107033
+      },
+      {
+        "name": "substance_service_contact",
+        "domain": "Health",
+        "role": "observed",
+        "sensitive": true,
+        "weight": 0.012320769019424915
+      },
+      {
+        "name": "deprivation_category",
+        "domain": "Housing",
+        "role": "outcome",
+        "sensitive": false,
+        "weight": 0.011393853463232517
+      },
+      {
+        "name": "lease_months_remaining",
+        "domain": "Housing",
+        "role": "known",
+        "sensitive": false,
+        "weight": 0.010655488818883896
+      },
+      {
+        "name": "local_affordability_index",
+        "domain": "Area",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.010263956151902676
+      },
+      {
+        "name": "disaster_displaced",
+        "domain": "Housing",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.01014159619808197
+      },
+      {
+        "name": "unemployment_rate",
+        "domain": "Macro & Events",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.009677916765213013
+      },
+      {
+        "name": "weekly_income",
+        "domain": "Socio-economic",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.008655768819153309
+      },
+      {
+        "name": "month_of_year",
+        "domain": "Temporal",
+        "role": "known",
+        "sensitive": false,
+        "weight": 0.008372393436729908
+      },
+      {
+        "name": "local_eh_grants",
+        "domain": "Area",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.008136142045259476
+      },
+      {
+        "name": "ocr_rate",
+        "domain": "Macro & Events",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.00793683435767889
+      },
+      {
+        "name": "justice_event",
+        "domain": "Justice",
+        "role": "observed",
+        "sensitive": true,
+        "weight": 0.007259181700646877
+      },
+      {
+        "name": "petrol_price",
+        "domain": "Macro & Events",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.006717562675476074
+      },
+      {
+        "name": "essential_spend_share",
+        "domain": "Socio-economic",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.006453185807913542
+      },
+      {
+        "name": "household_size_change",
+        "domain": "Household",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.006339841056615114
+      },
+      {
+        "name": "quarter",
+        "domain": "Temporal",
+        "role": "known",
+        "sensitive": false,
+        "weight": 0.006334650795906782
+      },
+      {
+        "name": "persons_per_bedroom",
+        "domain": "Housing",
+        "role": "outcome",
+        "sensitive": false,
+        "weight": 0.006094528362154961
+      },
+      {
+        "name": "gambling_spend_share",
+        "domain": "Behavioural",
+        "role": "observed",
+        "sensitive": true,
+        "weight": 0.005948355421423912
+      },
+      {
+        "name": "pandemic_restriction_level",
+        "domain": "Macro & Events",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.0055387006141245365
+      },
+      {
+        "name": "rent_arrears",
+        "domain": "Housing",
+        "role": "outcome",
+        "sensitive": false,
+        "weight": 0.005507639143615961
+      },
+      {
+        "name": "local_service_spend",
+        "domain": "Area",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.005296970717608929
+      },
+      {
+        "name": "mortgage_payment",
+        "domain": "Housing",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.0051365201361477375
+      },
+      {
+        "name": "benefit_indexation",
+        "domain": "Service / Policy",
+        "role": "known",
+        "sensitive": false,
+        "weight": 0.004953032359480858
       }
     ],
     "future": [
@@ -1420,71 +1740,71 @@
         "domain": "Temporal",
         "role": "known",
         "sensitive": false,
-        "weight": 0.42537757754325867
-      },
-      {
-        "name": "quarter",
-        "domain": "Temporal",
-        "role": "known",
-        "sensitive": false,
-        "weight": 0.18849894404411316
-      },
-      {
-        "name": "benefit_indexation",
-        "domain": "Service / Policy",
-        "role": "known",
-        "sensitive": false,
-        "weight": 0.11163200438022614
-      },
-      {
-        "name": "planned_support_places",
-        "domain": "Service / Policy",
-        "role": "known",
-        "sensitive": false,
-        "weight": 0.10603182762861252
-      },
-      {
-        "name": "public_holidays",
-        "domain": "Temporal",
-        "role": "known",
-        "sensitive": false,
-        "weight": 0.06263496726751328
+        "weight": 0.3958447575569153
       },
       {
         "name": "lease_months_remaining",
         "domain": "Housing",
         "role": "known",
         "sensitive": false,
-        "weight": 0.06175157427787781
+        "weight": 0.1932215839624405
+      },
+      {
+        "name": "planned_support_places",
+        "domain": "Service / Policy",
+        "role": "known",
+        "sensitive": false,
+        "weight": 0.12318967282772064
+      },
+      {
+        "name": "quarter",
+        "domain": "Temporal",
+        "role": "known",
+        "sensitive": false,
+        "weight": 0.11522683501243591
+      },
+      {
+        "name": "benefit_indexation",
+        "domain": "Service / Policy",
+        "role": "known",
+        "sensitive": false,
+        "weight": 0.10166732966899872
+      },
+      {
+        "name": "public_holidays",
+        "domain": "Temporal",
+        "role": "known",
+        "sensitive": false,
+        "weight": 0.04168162867426872
       },
       {
         "name": "month_of_year",
         "domain": "Temporal",
         "role": "known",
         "sensitive": false,
-        "weight": 0.044073306024074554
+        "weight": 0.029168274253606796
       }
     ]
   },
   "attention_h6": [
-    0.019816193729639053,
-    0.016913624480366707,
-    0.019337404519319534,
-    0.02424229308962822,
-    0.028295505791902542,
-    0.03343399614095688,
-    0.03758860006928444,
-    0.04195215180516243,
-    0.046731963753700256,
-    0.05151890218257904,
-    0.05557827651500702,
-    0.05855460464954376,
-    0.09622801095247269,
-    0.1050214022397995,
-    0.09271223843097687,
-    0.09433402866125107,
-    0.10575833171606064,
-    0.0719824805855751,
+    0.06050047278404236,
+    0.05756058171391487,
+    0.060615718364715576,
+    0.055300842970609665,
+    0.05101879686117172,
+    0.05346386507153511,
+    0.04987883195281029,
+    0.05088219791650772,
+    0.05873800069093704,
+    0.06010426953434944,
+    0.07429255545139313,
+    0.09123024344444275,
+    0.05190492793917656,
+    0.04555510729551315,
+    0.048103444278240204,
+    0.04198635369539261,
+    0.03997098654508591,
+    0.0488927960395813,
     0.0,
     0.0,
     0.0,
@@ -1493,6 +1813,7 @@
     0.0
   ],
   "attention_labels": [
+    "2024-12",
     "2025-01",
     "2025-02",
     "2025-03",
@@ -1515,52 +1836,51 @@
     "2026-08",
     "2026-09",
     "2026-10",
-    "2026-11",
-    "2026-12"
+    "2026-11"
   ],
   "performance_h6": {
-    "n": 200,
-    "accuracy": 0.815,
-    "precision_macro": 0.5596075731497419,
-    "recall_macro": 0.5772941176470587,
-    "specificity_macro": 0.9363123336291037,
-    "f1_macro": 0.5655064935064935,
-    "auc_macro": 0.9363698848278659,
+    "n": 20,
+    "accuracy": 0.8,
+    "precision_macro": 0.5025641025641026,
+    "recall_macro": 0.5025641025641026,
+    "specificity_macro": 0.9142857142857143,
+    "f1_macro": 0.5025641025641026,
+    "auc_macro": 0.9310134310134309,
     "per_class": [
       {
         "tier_id": 1,
         "name": "Severely Deprived",
-        "support": 1,
+        "support": 0,
         "precision": 0.0,
         "recall": 0.0,
         "specificity": 1.0,
         "f1": 0.0,
-        "auc": 0.9396984924623115
+        "auc": null
       },
       {
         "tier_id": 2,
         "name": "Unstable / Transitional",
-        "support": 4,
-        "precision": 0.14285714285714285,
-        "recall": 0.25,
-        "specificity": 0.9693877551020408,
-        "f1": 0.18181818181818182,
-        "auc": 0.9017857142857143
+        "support": 0,
+        "precision": 0.0,
+        "recall": 0.0,
+        "specificity": 1.0,
+        "f1": 0.0,
+        "auc": null
       },
       {
         "tier_id": 3,
         "name": "At Risk",
-        "support": 85,
-        "precision": 0.7951807228915663,
-        "recall": 0.7764705882352941,
-        "specificity": 0.8521739130434782,
-        "f1": 0.7857142857142857,
-        "auc": 0.9095652173913044
+        "support": 13,
+        "precision": 0.8461538461538461,
+        "recall": 0.8461538461538461,
+        "specificity": 0.7142857142857143,
+        "f1": 0.8461538461538461,
+        "auc": 0.9120879120879121
       },
       {
         "tier_id": 4,
         "name": "Subsidised / Assisted",
-        "support": 10,
+        "support": 1,
         "precision": 1.0,
         "recall": 1.0,
         "specificity": 1.0,
@@ -1570,358 +1890,28 @@
       {
         "tier_id": 5,
         "name": "Stable / Market Secure",
-        "support": 100,
-        "precision": 0.86,
-        "recall": 0.86,
-        "specificity": 0.86,
-        "f1": 0.8599999999999999,
-        "auc": 0.9308
+        "support": 6,
+        "precision": 0.6666666666666666,
+        "recall": 0.6666666666666666,
+        "specificity": 0.8571428571428571,
+        "f1": 0.6666666666666666,
+        "auc": 0.8809523809523809
       }
     ],
     "roc": [
       {
         "name": "Severely Deprived",
-        "auc": 0.9396984924623115,
-        "points": [
-          [
-            0.0,
-            0.0
-          ],
-          [
-            0.0251,
-            0.0
-          ],
-          [
-            0.0503,
-            0.0
-          ],
-          [
-            0.0704,
-            1.0
-          ],
-          [
-            0.0955,
-            1.0
-          ],
-          [
-            0.1206,
-            1.0
-          ],
-          [
-            0.1457,
-            1.0
-          ],
-          [
-            0.1709,
-            1.0
-          ],
-          [
-            0.196,
-            1.0
-          ],
-          [
-            0.2211,
-            1.0
-          ],
-          [
-            0.2462,
-            1.0
-          ],
-          [
-            0.2714,
-            1.0
-          ],
-          [
-            0.2965,
-            1.0
-          ],
-          [
-            0.3216,
-            1.0
-          ],
-          [
-            0.3467,
-            1.0
-          ],
-          [
-            0.3719,
-            1.0
-          ],
-          [
-            0.397,
-            1.0
-          ],
-          [
-            0.4221,
-            1.0
-          ],
-          [
-            0.4472,
-            1.0
-          ],
-          [
-            0.4724,
-            1.0
-          ],
-          [
-            0.4975,
-            1.0
-          ],
-          [
-            0.5226,
-            1.0
-          ],
-          [
-            0.5477,
-            1.0
-          ],
-          [
-            0.5729,
-            1.0
-          ],
-          [
-            0.598,
-            1.0
-          ],
-          [
-            0.6231,
-            1.0
-          ],
-          [
-            0.6482,
-            1.0
-          ],
-          [
-            0.6734,
-            1.0
-          ],
-          [
-            0.6985,
-            1.0
-          ],
-          [
-            0.7236,
-            1.0
-          ],
-          [
-            0.7487,
-            1.0
-          ],
-          [
-            0.7739,
-            1.0
-          ],
-          [
-            0.799,
-            1.0
-          ],
-          [
-            0.8241,
-            1.0
-          ],
-          [
-            0.8492,
-            1.0
-          ],
-          [
-            0.8744,
-            1.0
-          ],
-          [
-            0.8995,
-            1.0
-          ],
-          [
-            0.9246,
-            1.0
-          ],
-          [
-            0.9497,
-            1.0
-          ],
-          [
-            0.9749,
-            1.0
-          ],
-          [
-            1.0,
-            1.0
-          ]
-        ]
+        "auc": null,
+        "points": []
       },
       {
         "name": "Unstable / Transitional",
-        "auc": 0.9017857142857143,
-        "points": [
-          [
-            0.0,
-            0.0
-          ],
-          [
-            0.0204,
-            0.25
-          ],
-          [
-            0.0408,
-            0.5
-          ],
-          [
-            0.0663,
-            0.5
-          ],
-          [
-            0.0918,
-            0.5
-          ],
-          [
-            0.1173,
-            0.5
-          ],
-          [
-            0.1378,
-            0.75
-          ],
-          [
-            0.1633,
-            0.75
-          ],
-          [
-            0.1888,
-            0.75
-          ],
-          [
-            0.2092,
-            1.0
-          ],
-          [
-            0.2347,
-            1.0
-          ],
-          [
-            0.2602,
-            1.0
-          ],
-          [
-            0.2857,
-            1.0
-          ],
-          [
-            0.3112,
-            1.0
-          ],
-          [
-            0.3367,
-            1.0
-          ],
-          [
-            0.3622,
-            1.0
-          ],
-          [
-            0.3878,
-            1.0
-          ],
-          [
-            0.4133,
-            1.0
-          ],
-          [
-            0.4388,
-            1.0
-          ],
-          [
-            0.4643,
-            1.0
-          ],
-          [
-            0.4898,
-            1.0
-          ],
-          [
-            0.5153,
-            1.0
-          ],
-          [
-            0.5408,
-            1.0
-          ],
-          [
-            0.5663,
-            1.0
-          ],
-          [
-            0.5918,
-            1.0
-          ],
-          [
-            0.6173,
-            1.0
-          ],
-          [
-            0.6429,
-            1.0
-          ],
-          [
-            0.6684,
-            1.0
-          ],
-          [
-            0.6939,
-            1.0
-          ],
-          [
-            0.7194,
-            1.0
-          ],
-          [
-            0.7449,
-            1.0
-          ],
-          [
-            0.7704,
-            1.0
-          ],
-          [
-            0.7959,
-            1.0
-          ],
-          [
-            0.8214,
-            1.0
-          ],
-          [
-            0.8469,
-            1.0
-          ],
-          [
-            0.8724,
-            1.0
-          ],
-          [
-            0.898,
-            1.0
-          ],
-          [
-            0.9235,
-            1.0
-          ],
-          [
-            0.949,
-            1.0
-          ],
-          [
-            0.9745,
-            1.0
-          ],
-          [
-            1.0,
-            1.0
-          ]
-        ]
+        "auc": null,
+        "points": []
       },
       {
         "name": "At Risk",
-        "auc": 0.9095652173913044,
+        "auc": 0.9120879120879121,
         "points": [
           [
             0.0,
@@ -1929,158 +1919,78 @@
           ],
           [
             0.0,
-            0.0588
+            0.0769
           ],
           [
             0.0,
-            0.1176
+            0.1538
           ],
           [
             0.0,
-            0.1765
+            0.2308
           ],
           [
             0.0,
-            0.2353
+            0.3077
           ],
           [
             0.0,
-            0.2941
+            0.3846
           ],
           [
             0.0,
-            0.3529
+            0.4615
           ],
           [
             0.0,
-            0.4118
+            0.5385
           ],
           [
-            0.0087,
-            0.4588
+            0.0,
+            0.6154
           ],
           [
-            0.0261,
-            0.4941
+            0.0,
+            0.6923
           ],
           [
-            0.0261,
-            0.5529
+            0.1429,
+            0.6923
           ],
           [
-            0.0348,
-            0.6
+            0.1429,
+            0.7692
           ],
           [
-            0.0435,
-            0.6471
+            0.2857,
+            0.7692
           ],
           [
-            0.0696,
-            0.6706
+            0.2857,
+            0.8462
           ],
           [
-            0.0783,
-            0.7176
+            0.2857,
+            0.9231
           ],
           [
-            0.1043,
-            0.7412
+            0.4286,
+            0.9231
           ],
           [
-            0.1217,
-            0.7765
-          ],
-          [
-            0.1652,
-            0.7765
-          ],
-          [
-            0.2,
-            0.7882
-          ],
-          [
-            0.2261,
-            0.8118
-          ],
-          [
-            0.2435,
-            0.8471
-          ],
-          [
-            0.2783,
-            0.8588
-          ],
-          [
-            0.3043,
-            0.8824
-          ],
-          [
-            0.3391,
-            0.8941
-          ],
-          [
-            0.3739,
-            0.9059
-          ],
-          [
-            0.3913,
-            0.9412
-          ],
-          [
-            0.4174,
-            0.9647
-          ],
-          [
-            0.4522,
-            0.9765
-          ],
-          [
-            0.4957,
-            0.9765
-          ],
-          [
-            0.5304,
-            0.9882
-          ],
-          [
-            0.5652,
+            0.4286,
             1.0
           ],
           [
-            0.6087,
+            0.5714,
             1.0
           ],
           [
-            0.6522,
+            0.7143,
             1.0
           ],
           [
-            0.6957,
-            1.0
-          ],
-          [
-            0.7391,
-            1.0
-          ],
-          [
-            0.7826,
-            1.0
-          ],
-          [
-            0.8261,
-            1.0
-          ],
-          [
-            0.8696,
-            1.0
-          ],
-          [
-            0.913,
-            1.0
-          ],
-          [
-            0.9565,
+            0.8571,
             1.0
           ],
           [
@@ -2099,14 +2009,6 @@
           ],
           [
             0.0,
-            0.5
-          ],
-          [
-            0.0,
-            1.0
-          ],
-          [
-            0.0263,
             1.0
           ],
           [
@@ -2114,15 +2016,7 @@
             1.0
           ],
           [
-            0.0789,
-            1.0
-          ],
-          [
             0.1053,
-            1.0
-          ],
-          [
-            0.1316,
             1.0
           ],
           [
@@ -2130,15 +2024,7 @@
             1.0
           ],
           [
-            0.1842,
-            1.0
-          ],
-          [
             0.2105,
-            1.0
-          ],
-          [
-            0.2368,
             1.0
           ],
           [
@@ -2146,15 +2032,7 @@
             1.0
           ],
           [
-            0.2895,
-            1.0
-          ],
-          [
             0.3158,
-            1.0
-          ],
-          [
-            0.3421,
             1.0
           ],
           [
@@ -2162,15 +2040,7 @@
             1.0
           ],
           [
-            0.3947,
-            1.0
-          ],
-          [
             0.4211,
-            1.0
-          ],
-          [
-            0.4474,
             1.0
           ],
           [
@@ -2178,15 +2048,7 @@
             1.0
           ],
           [
-            0.5,
-            1.0
-          ],
-          [
             0.5263,
-            1.0
-          ],
-          [
-            0.5526,
             1.0
           ],
           [
@@ -2194,15 +2056,7 @@
             1.0
           ],
           [
-            0.6053,
-            1.0
-          ],
-          [
             0.6316,
-            1.0
-          ],
-          [
-            0.6579,
             1.0
           ],
           [
@@ -2210,15 +2064,7 @@
             1.0
           ],
           [
-            0.7105,
-            1.0
-          ],
-          [
             0.7368,
-            1.0
-          ],
-          [
-            0.7632,
             1.0
           ],
           [
@@ -2226,15 +2072,7 @@
             1.0
           ],
           [
-            0.8158,
-            1.0
-          ],
-          [
             0.8421,
-            1.0
-          ],
-          [
-            0.8684,
             1.0
           ],
           [
@@ -2242,15 +2080,7 @@
             1.0
           ],
           [
-            0.9211,
-            1.0
-          ],
-          [
             0.9474,
-            1.0
-          ],
-          [
-            0.9737,
             1.0
           ],
           [
@@ -2261,7 +2091,7 @@
       },
       {
         "name": "Stable / Market Secure",
-        "auc": 0.9308,
+        "auc": 0.8809523809523809,
         "points": [
           [
             0.0,
@@ -2269,158 +2099,78 @@
           ],
           [
             0.0,
-            0.05
+            0.1667
           ],
           [
             0.0,
-            0.1
+            0.3333
           ],
           [
-            0.0,
-            0.15
+            0.0714,
+            0.3333
           ],
           [
-            0.0,
-            0.2
+            0.0714,
+            0.5
           ],
           [
-            0.0,
-            0.25
+            0.0714,
+            0.6667
           ],
           [
-            0.0,
-            0.3
+            0.1429,
+            0.6667
           ],
           [
-            0.0,
-            0.35
+            0.2143,
+            0.6667
           ],
           [
-            0.01,
-            0.39
+            0.2857,
+            0.6667
           ],
           [
-            0.01,
-            0.44
+            0.2857,
+            0.8333
           ],
           [
-            0.03,
-            0.47
+            0.2857,
+            1.0
           ],
           [
-            0.03,
-            0.52
+            0.3571,
+            1.0
           ],
           [
-            0.04,
-            0.56
-          ],
-          [
-            0.05,
-            0.6
-          ],
-          [
-            0.06,
-            0.64
-          ],
-          [
-            0.07,
-            0.68
-          ],
-          [
-            0.09,
-            0.71
-          ],
-          [
-            0.12,
-            0.73
-          ],
-          [
-            0.12,
-            0.78
-          ],
-          [
-            0.14,
-            0.81
-          ],
-          [
-            0.14,
-            0.86
-          ],
-          [
-            0.16,
-            0.89
-          ],
-          [
-            0.18,
-            0.92
-          ],
-          [
-            0.22,
-            0.93
-          ],
-          [
-            0.26,
-            0.94
-          ],
-          [
-            0.3,
-            0.95
-          ],
-          [
-            0.34,
-            0.96
-          ],
-          [
-            0.38,
-            0.97
-          ],
-          [
-            0.43,
-            0.97
-          ],
-          [
-            0.46,
-            0.99
+            0.4286,
+            1.0
           ],
           [
             0.5,
             1.0
           ],
           [
-            0.55,
+            0.5714,
             1.0
           ],
           [
-            0.6,
+            0.6429,
             1.0
           ],
           [
-            0.65,
+            0.7143,
             1.0
           ],
           [
-            0.7,
+            0.7857,
             1.0
           ],
           [
-            0.75,
+            0.8571,
             1.0
           ],
           [
-            0.8,
-            1.0
-          ],
-          [
-            0.85,
-            1.0
-          ],
-          [
-            0.9,
-            1.0
-          ],
-          [
-            0.95,
+            0.9286,
             1.0
           ],
           [
@@ -2434,37 +2184,37 @@
       [
         0,
         0,
-        1,
+        0,
         0,
         0
       ],
       [
         0,
+        0,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        0,
+        11,
+        0,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
         1,
+        0
+      ],
+      [
+        0,
+        0,
         2,
         0,
-        1
-      ],
-      [
-        0,
-        6,
-        66,
-        0,
-        13
-      ],
-      [
-        0,
-        0,
-        0,
-        10,
-        0
-      ],
-      [
-        0,
-        0,
-        14,
-        0,
-        86
+        4
       ]
     ],
     "labels": [
@@ -2475,44 +2225,50 @@
       "Stable / Market Secure"
     ]
   },
-  "seconds": 70.7,
   "random_forest": {
     "task": "Five-tier housing stability, Random Forest",
     "note": "400 trees per horizon, balanced subsample weights, sqrt features. Last-month numeric inputs, 3- and 6-month deltas, and one-hot categories at the origin month. Same 240 fit families and 200 test wh\u0101nau as the transformer.",
     "test_origin": {
       "now": {
-        "n": 200,
-        "accuracy": 0.955,
-        "macro_f1": 0.7604394460064563,
+        "n": 20,
+        "accuracy": 0.9,
+        "macro_f1": 0.75,
         "precision": [
           0.0,
-          0.8,
-          0.9655172413793104,
           1.0,
-          0.9489795918367347
+          0.9166666666666666,
+          1.0,
+          0.8333333333333334
         ],
         "recall": [
           0.0,
           1.0,
-          0.9438202247191011,
+          0.9166666666666666,
           1.0,
-          0.96875
+          0.8333333333333334
         ],
         "f1": [
           0.0,
-          0.888888888888889,
-          0.9545454545454545,
           1.0,
-          0.9587628865979382
+          0.9166666666666666,
+          1.0,
+          0.8333333333333334
         ],
         "support": [
+          0,
           1,
-          4,
-          89,
-          10,
-          96
+          12,
+          1,
+          6
         ],
         "confusion": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
           [
             0,
             1,
@@ -2522,31 +2278,24 @@
           ],
           [
             0,
-            4,
+            0,
+            11,
+            0,
+            1
+          ],
+          [
             0,
             0,
+            0,
+            1,
             0
           ],
           [
             0,
             0,
-            84,
+            1,
             0,
             5
-          ],
-          [
-            0,
-            0,
-            0,
-            10,
-            0
-          ],
-          [
-            0,
-            0,
-            3,
-            0,
-            93
           ]
         ],
         "labels": [
@@ -2558,36 +2307,36 @@
         ]
       },
       "h3": {
-        "n": 200,
-        "accuracy": 0.86,
-        "macro_f1": 0.6569641926598675,
+        "n": 20,
+        "accuracy": 0.9,
+        "macro_f1": 0.5457142857142857,
         "precision": [
           0.0,
-          0.5,
-          0.8470588235294118,
+          0.0,
+          0.8666666666666667,
           1.0,
-          0.8712871287128713
+          1.0
         ],
         "recall": [
           0.0,
-          0.6666666666666666,
-          0.8372093023255814,
+          0.0,
           1.0,
-          0.8712871287128713
+          1.0,
+          0.6666666666666666
         ],
         "f1": [
           0.0,
-          0.5714285714285715,
-          0.8421052631578947,
+          0.0,
+          0.9285714285714286,
           1.0,
-          0.8712871287128713
+          0.8
         ],
         "support": [
           0,
-          3,
-          86,
-          10,
-          101
+          0,
+          13,
+          1,
+          6
         ],
         "confusion": [
           [
@@ -2599,31 +2348,31 @@
           ],
           [
             0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            13,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
             2,
-            1,
             0,
-            0
-          ],
-          [
-            0,
-            1,
-            72,
-            0,
-            13
-          ],
-          [
-            0,
-            0,
-            0,
-            10,
-            0
-          ],
-          [
-            0,
-            1,
-            12,
-            0,
-            88
+            4
           ]
         ],
         "labels": [
@@ -2635,43 +2384,64 @@
         ]
       },
       "h6": {
-        "n": 200,
-        "accuracy": 0.79,
-        "macro_f1": 0.5153846153846154,
+        "n": 20,
+        "accuracy": 0.7,
+        "macro_f1": 0.4371428571428571,
         "precision": [
           0.0,
           0.0,
-          0.7263157894736842,
+          0.7333333333333333,
           1.0,
-          0.8315789473684211
+          0.5
         ],
         "recall": [
           0.0,
           0.0,
-          0.8117647058823529,
+          0.8461538461538461,
           1.0,
-          0.79
+          0.3333333333333333
         ],
         "f1": [
           0.0,
           0.0,
-          0.7666666666666667,
+          0.7857142857142856,
           1.0,
-          0.8102564102564104
+          0.4
         ],
         "support": [
+          0,
+          0,
+          13,
           1,
-          4,
-          85,
-          10,
-          100
+          6
         ],
         "confusion": [
           [
             0,
             0,
-            1,
             0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            11,
+            0,
+            2
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
             0
           ],
           [
@@ -2679,28 +2449,7 @@
             0,
             4,
             0,
-            0
-          ],
-          [
-            0,
-            0,
-            69,
-            0,
-            16
-          ],
-          [
-            0,
-            0,
-            0,
-            10,
-            0
-          ],
-          [
-            0,
-            0,
-            21,
-            0,
-            79
+            2
           ]
         ],
         "labels": [
@@ -2712,36 +2461,36 @@
         ]
       },
       "h12": {
-        "n": 200,
-        "accuracy": 0.81,
-        "macro_f1": 0.5228884150675196,
+        "n": 20,
+        "accuracy": 0.9,
+        "macro_f1": 0.5208333333333333,
         "precision": [
           0.0,
           0.0,
-          0.7419354838709677,
+          0.8823529411764706,
           1.0,
-          0.8556701030927835
+          1.0
         ],
         "recall": [
           0.0,
           0.0,
-          0.8414634146341463,
           1.0,
-          0.7980769230769231
+          1.0,
+          0.5
         ],
         "f1": [
           0.0,
           0.0,
-          0.7885714285714285,
+          0.9375,
           1.0,
-          0.8258706467661692
+          0.6666666666666666
         ],
         "support": [
           0,
-          4,
-          82,
-          10,
-          104
+          0,
+          15,
+          1,
+          4
         ],
         "confusion": [
           [
@@ -2754,30 +2503,30 @@
           [
             0,
             0,
-            3,
-            0,
-            1
-          ],
-          [
             0,
             0,
-            69,
-            0,
-            13
-          ],
-          [
-            0,
-            0,
-            0,
-            10,
             0
           ],
           [
             0,
             0,
-            21,
+            15,
             0,
-            83
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            1,
+            0
+          ],
+          [
+            0,
+            0,
+            2,
+            0,
+            2
           ]
         ],
         "labels": [
@@ -2790,48 +2539,48 @@
       }
     },
     "performance_h6": {
-      "n": 200,
-      "accuracy": 0.79,
-      "precision_macro": 0.511578947368421,
-      "recall_macro": 0.5203529411764706,
-      "specificity_macro": 0.9227826086956522,
-      "f1_macro": 0.5153846153846154,
-      "auc_macro": 0.818105513946894,
+      "n": 20,
+      "accuracy": 0.7,
+      "precision_macro": 0.44666666666666666,
+      "recall_macro": 0.43589743589743596,
+      "specificity_macro": 0.8571428571428571,
+      "f1_macro": 0.4371428571428571,
+      "auc_macro": 0.797008547008547,
       "per_class": [
         {
           "tier_id": 1,
           "name": "Severely Deprived",
-          "support": 1,
+          "support": 0,
           "precision": 0.0,
           "recall": 0.0,
           "specificity": 1.0,
           "f1": 0.0,
-          "auc": 0.46984924623115576
+          "auc": null
         },
         {
           "tier_id": 2,
           "name": "Unstable / Transitional",
-          "support": 4,
+          "support": 0,
           "precision": 0.0,
           "recall": 0.0,
           "specificity": 1.0,
           "f1": 0.0,
-          "auc": 0.8137755102040817
+          "auc": null
         },
         {
           "tier_id": 3,
           "name": "At Risk",
-          "support": 85,
-          "precision": 0.7263157894736842,
-          "recall": 0.8117647058823529,
-          "specificity": 0.7739130434782608,
-          "f1": 0.7666666666666667,
-          "auc": 0.8979028132992327
+          "support": 13,
+          "precision": 0.7333333333333333,
+          "recall": 0.8461538461538461,
+          "specificity": 0.42857142857142855,
+          "f1": 0.7857142857142856,
+          "auc": 0.7362637362637363
         },
         {
           "tier_id": 4,
           "name": "Subsidised / Assisted",
-          "support": 10,
+          "support": 1,
           "precision": 1.0,
           "recall": 1.0,
           "specificity": 1.0,
@@ -2841,358 +2590,28 @@
         {
           "tier_id": 5,
           "name": "Stable / Market Secure",
-          "support": 100,
-          "precision": 0.8315789473684211,
-          "recall": 0.79,
-          "specificity": 0.84,
-          "f1": 0.8102564102564104,
-          "auc": 0.909
+          "support": 6,
+          "precision": 0.5,
+          "recall": 0.3333333333333333,
+          "specificity": 0.8571428571428571,
+          "f1": 0.4,
+          "auc": 0.6547619047619048
         }
       ],
       "roc": [
         {
           "name": "Severely Deprived",
-          "auc": 0.46984924623115576,
-          "points": [
-            [
-              0.0,
-              0.0
-            ],
-            [
-              0.0251,
-              0.0
-            ],
-            [
-              0.0503,
-              0.0
-            ],
-            [
-              0.0754,
-              0.0
-            ],
-            [
-              0.1005,
-              0.0
-            ],
-            [
-              0.1256,
-              0.0
-            ],
-            [
-              0.1508,
-              0.0
-            ],
-            [
-              0.1759,
-              0.0
-            ],
-            [
-              0.201,
-              0.0
-            ],
-            [
-              0.2261,
-              0.0
-            ],
-            [
-              0.2513,
-              0.0
-            ],
-            [
-              0.2764,
-              0.0
-            ],
-            [
-              0.3015,
-              0.0
-            ],
-            [
-              0.3266,
-              0.0
-            ],
-            [
-              0.3518,
-              0.0
-            ],
-            [
-              0.3769,
-              0.0
-            ],
-            [
-              0.402,
-              0.0
-            ],
-            [
-              0.4271,
-              0.0
-            ],
-            [
-              0.4523,
-              0.0
-            ],
-            [
-              0.4774,
-              0.0
-            ],
-            [
-              0.5025,
-              0.0
-            ],
-            [
-              0.5276,
-              0.0
-            ],
-            [
-              0.5528,
-              0.0
-            ],
-            [
-              0.5779,
-              0.0
-            ],
-            [
-              0.603,
-              0.0
-            ],
-            [
-              0.6281,
-              0.0
-            ],
-            [
-              0.6533,
-              0.0
-            ],
-            [
-              0.6784,
-              0.0
-            ],
-            [
-              0.7035,
-              0.0
-            ],
-            [
-              0.7286,
-              0.0
-            ],
-            [
-              0.7538,
-              0.0
-            ],
-            [
-              0.7789,
-              0.0
-            ],
-            [
-              0.804,
-              0.0
-            ],
-            [
-              0.8291,
-              0.0
-            ],
-            [
-              0.8543,
-              0.0
-            ],
-            [
-              0.8794,
-              0.0
-            ],
-            [
-              0.8995,
-              1.0
-            ],
-            [
-              0.9246,
-              1.0
-            ],
-            [
-              0.9497,
-              1.0
-            ],
-            [
-              0.9749,
-              1.0
-            ],
-            [
-              1.0,
-              1.0
-            ]
-          ]
+          "auc": null,
+          "points": []
         },
         {
           "name": "Unstable / Transitional",
-          "auc": 0.8137755102040817,
-          "points": [
-            [
-              0.0,
-              0.0
-            ],
-            [
-              0.0204,
-              0.25
-            ],
-            [
-              0.0408,
-              0.5
-            ],
-            [
-              0.0663,
-              0.5
-            ],
-            [
-              0.0918,
-              0.5
-            ],
-            [
-              0.1173,
-              0.5
-            ],
-            [
-              0.1429,
-              0.5
-            ],
-            [
-              0.1684,
-              0.5
-            ],
-            [
-              0.1888,
-              0.75
-            ],
-            [
-              0.2143,
-              0.75
-            ],
-            [
-              0.2398,
-              0.75
-            ],
-            [
-              0.2653,
-              0.75
-            ],
-            [
-              0.2908,
-              0.75
-            ],
-            [
-              0.3163,
-              0.75
-            ],
-            [
-              0.3418,
-              0.75
-            ],
-            [
-              0.3673,
-              0.75
-            ],
-            [
-              0.3929,
-              0.75
-            ],
-            [
-              0.4184,
-              0.75
-            ],
-            [
-              0.4439,
-              0.75
-            ],
-            [
-              0.4694,
-              0.75
-            ],
-            [
-              0.4949,
-              0.75
-            ],
-            [
-              0.5204,
-              0.75
-            ],
-            [
-              0.5408,
-              1.0
-            ],
-            [
-              0.5663,
-              1.0
-            ],
-            [
-              0.5918,
-              1.0
-            ],
-            [
-              0.6173,
-              1.0
-            ],
-            [
-              0.6429,
-              1.0
-            ],
-            [
-              0.6684,
-              1.0
-            ],
-            [
-              0.6939,
-              1.0
-            ],
-            [
-              0.7194,
-              1.0
-            ],
-            [
-              0.7449,
-              1.0
-            ],
-            [
-              0.7704,
-              1.0
-            ],
-            [
-              0.7959,
-              1.0
-            ],
-            [
-              0.8214,
-              1.0
-            ],
-            [
-              0.8469,
-              1.0
-            ],
-            [
-              0.8724,
-              1.0
-            ],
-            [
-              0.898,
-              1.0
-            ],
-            [
-              0.9235,
-              1.0
-            ],
-            [
-              0.949,
-              1.0
-            ],
-            [
-              0.9745,
-              1.0
-            ],
-            [
-              1.0,
-              1.0
-            ]
-          ]
+          "auc": null,
+          "points": []
         },
         {
           "name": "At Risk",
-          "auc": 0.8979028132992327,
+          "auc": 0.7362637362637363,
           "points": [
             [
               0.0,
@@ -3200,158 +2619,78 @@
             ],
             [
               0.0,
-              0.0588
+              0.0769
             ],
             [
               0.0,
-              0.1176
+              0.1538
             ],
             [
-              0.0,
-              0.1765
+              0.1429,
+              0.1538
             ],
             [
-              0.0,
-              0.2353
+              0.1429,
+              0.2308
             ],
             [
-              0.0087,
-              0.2824
+              0.1429,
+              0.3077
             ],
             [
-              0.0087,
-              0.3412
+              0.2857,
+              0.3077
             ],
             [
-              0.0087,
-              0.4
+              0.2857,
+              0.3846
             ],
             [
-              0.0174,
-              0.4471
+              0.2857,
+              0.4615
             ],
             [
-              0.0174,
-              0.5059
+              0.2857,
+              0.5385
             ],
             [
-              0.0174,
-              0.5647
+              0.2857,
+              0.6154
             ],
             [
-              0.0348,
-              0.6
+              0.2857,
+              0.6923
             ],
             [
-              0.0522,
-              0.6353
+              0.2857,
+              0.7692
             ],
             [
-              0.0696,
-              0.6706
+              0.2857,
+              0.8462
             ],
             [
-              0.087,
-              0.7059
+              0.4286,
+              0.8462
             ],
             [
-              0.113,
-              0.7294
+              0.5714,
+              0.8462
             ],
             [
-              0.1304,
-              0.7647
+              0.5714,
+              0.9231
             ],
             [
-              0.1652,
-              0.7765
-            ],
-            [
-              0.2,
-              0.7882
-            ],
-            [
-              0.2261,
-              0.8118
-            ],
-            [
-              0.2435,
-              0.8471
-            ],
-            [
-              0.2696,
-              0.8706
-            ],
-            [
-              0.3043,
-              0.8824
-            ],
-            [
-              0.3478,
-              0.8824
-            ],
-            [
-              0.3826,
-              0.8941
-            ],
-            [
-              0.4174,
-              0.9059
-            ],
-            [
-              0.4609,
-              0.9059
-            ],
-            [
-              0.487,
-              0.9294
-            ],
-            [
-              0.513,
-              0.9529
-            ],
-            [
-              0.5391,
-              0.9765
-            ],
-            [
-              0.5739,
-              0.9882
-            ],
-            [
-              0.6174,
-              0.9882
-            ],
-            [
-              0.6522,
+              0.5714,
               1.0
             ],
             [
-              0.6957,
+              0.7143,
               1.0
             ],
             [
-              0.7391,
-              1.0
-            ],
-            [
-              0.7826,
-              1.0
-            ],
-            [
-              0.8261,
-              1.0
-            ],
-            [
-              0.8696,
-              1.0
-            ],
-            [
-              0.913,
-              1.0
-            ],
-            [
-              0.9565,
+              0.8571,
               1.0
             ],
             [
@@ -3370,14 +2709,6 @@
             ],
             [
               0.0,
-              0.5
-            ],
-            [
-              0.0,
-              1.0
-            ],
-            [
-              0.0263,
               1.0
             ],
             [
@@ -3385,15 +2716,7 @@
               1.0
             ],
             [
-              0.0789,
-              1.0
-            ],
-            [
               0.1053,
-              1.0
-            ],
-            [
-              0.1316,
               1.0
             ],
             [
@@ -3401,15 +2724,7 @@
               1.0
             ],
             [
-              0.1842,
-              1.0
-            ],
-            [
               0.2105,
-              1.0
-            ],
-            [
-              0.2368,
               1.0
             ],
             [
@@ -3417,15 +2732,7 @@
               1.0
             ],
             [
-              0.2895,
-              1.0
-            ],
-            [
               0.3158,
-              1.0
-            ],
-            [
-              0.3421,
               1.0
             ],
             [
@@ -3433,15 +2740,7 @@
               1.0
             ],
             [
-              0.3947,
-              1.0
-            ],
-            [
               0.4211,
-              1.0
-            ],
-            [
-              0.4474,
               1.0
             ],
             [
@@ -3449,15 +2748,7 @@
               1.0
             ],
             [
-              0.5,
-              1.0
-            ],
-            [
               0.5263,
-              1.0
-            ],
-            [
-              0.5526,
               1.0
             ],
             [
@@ -3465,15 +2756,7 @@
               1.0
             ],
             [
-              0.6053,
-              1.0
-            ],
-            [
               0.6316,
-              1.0
-            ],
-            [
-              0.6579,
               1.0
             ],
             [
@@ -3481,15 +2764,7 @@
               1.0
             ],
             [
-              0.7105,
-              1.0
-            ],
-            [
               0.7368,
-              1.0
-            ],
-            [
-              0.7632,
               1.0
             ],
             [
@@ -3497,15 +2772,7 @@
               1.0
             ],
             [
-              0.8158,
-              1.0
-            ],
-            [
               0.8421,
-              1.0
-            ],
-            [
-              0.8684,
               1.0
             ],
             [
@@ -3513,15 +2780,7 @@
               1.0
             ],
             [
-              0.9211,
-              1.0
-            ],
-            [
               0.9474,
-              1.0
-            ],
-            [
-              0.9737,
               1.0
             ],
             [
@@ -3532,7 +2791,7 @@
         },
         {
           "name": "Stable / Market Secure",
-          "auc": 0.909,
+          "auc": 0.6547619047619048,
           "points": [
             [
               0.0,
@@ -3540,159 +2799,79 @@
             ],
             [
               0.0,
-              0.05
+              0.1667
             ],
             [
               0.0,
-              0.1
+              0.3333
             ],
             [
-              0.0,
-              0.15
+              0.0714,
+              0.3333
             ],
             [
-              0.0,
-              0.2
+              0.1429,
+              0.3333
             ],
             [
-              0.0,
-              0.25
+              0.1429,
+              0.5
             ],
             [
-              0.0,
-              0.3
+              0.1429,
+              0.6667
             ],
             [
-              0.01,
-              0.34
+              0.2143,
+              0.6667
             ],
             [
-              0.01,
-              0.39
+              0.2857,
+              0.6667
             ],
             [
-              0.03,
-              0.42
+              0.3571,
+              0.6667
             ],
             [
-              0.04,
-              0.46
+              0.4286,
+              0.6667
             ],
             [
-              0.06,
-              0.49
+              0.5,
+              0.6667
             ],
             [
-              0.08,
-              0.52
+              0.5714,
+              0.6667
             ],
             [
-              0.09,
-              0.56
+              0.6429,
+              0.6667
             ],
             [
-              0.1,
-              0.6
+              0.7143,
+              0.6667
             ],
             [
-              0.1,
-              0.65
+              0.7857,
+              0.6667
             ],
             [
-              0.1,
-              0.7
+              0.7857,
+              0.8333
             ],
             [
-              0.11,
-              0.74
+              0.8571,
+              0.8333
             ],
             [
-              0.13,
-              0.77
+              0.9286,
+              0.8333
             ],
             [
-              0.14,
-              0.81
-            ],
-            [
-              0.16,
-              0.84
-            ],
-            [
-              0.19,
-              0.86
-            ],
-            [
-              0.23,
-              0.87
-            ],
-            [
-              0.25,
-              0.9
-            ],
-            [
-              0.28,
-              0.92
-            ],
-            [
-              0.3,
-              0.95
-            ],
-            [
-              0.33,
-              0.97
-            ],
-            [
-              0.37,
-              0.98
-            ],
-            [
-              0.42,
-              0.98
-            ],
-            [
-              0.47,
-              0.98
-            ],
-            [
-              0.52,
-              0.98
-            ],
-            [
-              0.56,
-              0.99
-            ],
-            [
-              0.61,
-              0.99
-            ],
-            [
-              0.66,
-              0.99
-            ],
-            [
-              0.71,
-              0.99
-            ],
-            [
-              0.75,
-              1.0
-            ],
-            [
-              0.8,
-              1.0
-            ],
-            [
-              0.85,
-              1.0
-            ],
-            [
-              0.9,
-              1.0
-            ],
-            [
-              0.95,
-              1.0
+              1.0,
+              0.8333
             ],
             [
               1.0,
@@ -3705,8 +2884,29 @@
         [
           0,
           0,
-          1,
           0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        [
+          0,
+          0,
+          11,
+          0,
+          2
+        ],
+        [
+          0,
+          0,
+          0,
+          1,
           0
         ],
         [
@@ -3714,28 +2914,7 @@
           0,
           4,
           0,
-          0
-        ],
-        [
-          0,
-          0,
-          69,
-          0,
-          16
-        ],
-        [
-          0,
-          0,
-          0,
-          10,
-          0
-        ],
-        [
-          0,
-          0,
-          21,
-          0,
-          79
+          2
         ]
       ],
       "labels": [
@@ -3746,6 +2925,7 @@
         "Stable / Market Secure"
       ]
     },
-    "val_macro_f1_h6": 0.5153846153846154
-  }
+    "val_macro_f1_h6": 0.4371428571428571
+  },
+  "seconds": 19.5
 }

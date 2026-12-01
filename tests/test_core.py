@@ -15,11 +15,14 @@ sys.path.insert(0, str(SRC))
 
 from housing_tft.calendar import national_macro, project_known_future  # noqa: E402
 from housing_tft.data import (  # noqa: E402
+    HEADLINE_ORIGIN,
     assign_splits,
+    build_split_diagnostics,
     build_windows,
     category_index,
     fit_scaler,
     group_rows,
+    load_panel,
 )
 from housing_tft.baselines import aligned_proba  # noqa: E402
 from housing_tft.model import TemporalFusionTransformer, manual_lstm  # noqa: E402
@@ -79,6 +82,17 @@ class SplitTests(unittest.TestCase):
         self.assertEqual(set(first.fit) & set(first.val), set())
         self.assertEqual(set(first.train) & set(first.test), set())
         self.assertEqual(set(first.fit) | set(first.val) | set(first.test), set(ids))
+
+    def test_split_diagnostics_balance_sums(self):
+        panel = Path(__file__).resolve().parents[1] / "data" / "panel.xlsx"
+        if not panel.exists():
+            self.skipTest("panel workbook missing")
+        grouped = group_rows(load_panel(panel))
+        split = assign_splits(list(grouped), seed=42)
+        diag = build_split_diagnostics(grouped, split, HEADLINE_ORIGIN)
+        self.assertEqual(sum(diag["at_origin"]["train_pool"]), 300)
+        self.assertEqual(sum(diag["at_origin"]["test"]), 200)
+        self.assertEqual(len(diag["at_origin"]["delta_pp_vs_test"]), 5)
 
 
 class ModelTests(unittest.TestCase):

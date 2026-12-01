@@ -1,0 +1,171 @@
+/* Methods figures — self-contained light document (dark type, never theme --ink on white) */
+.report-page {
+  --rp-bg: #eef2f6;
+  --rp-card: #ffffff;
+  --rp-ink: #1e3d51;
+  --rp-muted: #475569;
+  --rp-line: #cbd5e1;
+  --rp-head: #e2e8f0;
+  --rp-ocean: #1e3d51;
+  --rp-shore: #428fbf;
+  --rp-leaf: #87aa3e;
+  --rp-font: "Times New Roman", Times, Georgia, serif;
+
+  max-width: 52rem;
+  font-family: var(--rp-font);
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 3rem;
+  background: var(--rp-bg);
+  color: var(--rp-ink);
+}
+.report-page,
+.report-page .report-fig,
+.report-page .report-table {
+  -webkit-print-color-adjust: exact;
+  print-color-adjust: exact;
+}
+.report-head {
+  border-bottom: 1px solid var(--rp-line);
+  padding-bottom: 1rem;
+  margin-bottom: 1.5rem;
+}
+.report-head h1 {
+  font-size: 1.45rem;
+  margin: 0.35rem 0 0.5rem;
+  color: var(--rp-ink);
+}
+.report-head .kicker {
+  color: var(--rp-muted);
+}
+.report-head .lede {
+  color: var(--rp-muted);
+  font-size: 0.92rem;
+  margin: 0;
+  line-height: 1.5;
+}
+.report-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-top: 0.85rem;
+  align-items: center;
+}
+.report-actions a,
+.report-actions button {
+  font: inherit;
+  font-size: 0.82rem;
+  padding: 0.4rem 0.75rem;
+  border-radius: 8px;
+  border: 1px solid var(--rp-line);
+  background: var(--rp-card);
+  color: var(--rp-ink);
+  text-decoration: none;
+  cursor: pointer;
+}
+.report-actions button:hover,
+.report-actions a:hover {
+  border-color: #428fbf;
+}
+figure.report-fig {
+  margin: 0 0 1.75rem;
+  padding: 0.85rem 0.9rem 0.75rem;
+  border: 1px solid var(--rp-line);
+  border-radius: 12px;
+  background: var(--rp-card);
+  break-inside: avoid;
+  color: var(--rp-ink);
+}
+/* Nested figures (e.g. Figure 3a inside Figure 3) */
+.report-page figure.report-fig figure.report-fig {
+  margin-bottom: 0;
+  background: #f8fafc;
+}
+.report-page figure.report-fig figcaption {
+  font-size: 0.92rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  color: var(--rp-ink);
+  letter-spacing: normal;
+  text-transform: none;
+}
+.report-page figure.report-fig .fig-note {
+  font-size: 0.78rem;
+  color: var(--rp-muted);
+  margin: 0.5rem 0 0;
+  line-height: 1.45;
+}
+.report-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  border: 1px solid var(--rp-line);
+  font-family: var(--rp-font);
+}
+.report-page .report-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  margin-top: 0.5rem;
+  color: var(--rp-ink);
+}
+.report-page .report-table th,
+.report-page .report-table td {
+  border: 1px solid var(--rp-line);
+  padding: 0.4rem 0.5rem;
+  text-align: right;
+  color: var(--rp-ink);
+  font-size: 0.82rem;
+  letter-spacing: normal;
+  text-transform: none;
+  font-weight: 500;
+}
+.report-page .report-table th:first-child,
+.report-page .report-table td:first-child {
+  text-align: left;
+}
+.report-page .report-table thead th {
+  background: var(--rp-head);
+  font-weight: 700;
+  color: var(--rp-ink);
+}
+.report-page .report-table tbody tr:nth-child(even) td {
+  background: #f1f5f9;
+}
+.report-page .report-table tbody tr:nth-child(odd) td {
+  background: #fff;
+}
+.report-grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  align-items: start;
+}
+.report-page footer {
+  color: var(--rp-muted);
+}
+.report-page footer code {
+  color: var(--rp-ink);
+  background: #e2e8f0;
+  padding: 0.1rem 0.25rem;
+  border-radius: 4px;
+}
+@media (max-width: 720px) {
+  .report-grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
+@media print {
+  .report-actions {
+    display: none;
+  }
+  .report-page {
+    max-width: none;
+    padding: 0;
+    background: #fff;
+    color: #111;
+  }
+  .report-page figure.report-fig figcaption {
+    color: #111;
+  }
+}

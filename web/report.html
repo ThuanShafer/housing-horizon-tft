@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Housing Horizon — methods figures (print)</title>
+  <link rel="icon" href="/assets/pohutukawa-mark.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="report.css">
+  <link rel="stylesheet" href="report-charts.css">
+</head>
+<body class="report-paper">
+  <main class="report-page">
+    <header class="report-head">
+      <p class="kicker">Housing Horizon · Methods (light figures)</p>
+      <h1>Train–test split and class balance</h1>
+      <p id="report-lede" class="lede">Loading metrics…</p>
+      <div class="report-actions">
+        <a href="/">← Dashboard</a>
+        <button type="button" onclick="window.print()">Print or save as PDF</button>
+      </div>
+    </header>
+    <div id="report-figures"></div>
+    <footer>
+      <p class="fig-note">Splits are seeded by whānau id (<code>assign_splits</code> in <code>housing_tft.data</code>). Regenerate after retraining with <code>PYTHONPATH=src python -m housing_tft.split_report</code>.</p>
+    </footer>
+  </main>
+  <script type="module" src="report.js"></script>
+</body>
+</html>

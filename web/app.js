@@ -78,6 +78,9 @@ function ensureVizFloatTip() {
     vizFloatTip = el("div", "viz-float-tip");
     vizFloatTip.hidden = true;
     vizFloatTip.setAttribute("role", "tooltip");
+    vizFloatTip.style.position = "fixed";
+    vizFloatTip.style.left = "0";
+    vizFloatTip.style.top = "0";
     document.body.append(vizFloatTip);
   }
   return vizFloatTip;
@@ -230,7 +233,9 @@ async function loadBundle(seed) {
   const first = cohort.find((row) => row.id === examples[0]?.id) || cohort[0];
   if (first) selectFamily(first);
   const fit = metrics.families;
-  seedStatus.textContent = `Fit ${fit.fit}, validation ${fit.validation}, test ${fit.test}.`;
+  if (seedStatus) {
+    seedStatus.textContent = `Fit ${fit.fit}, validation ${fit.validation}, test ${fit.test}.`;
+  }
 }
 
 let seedTicket = 0;
@@ -238,10 +243,12 @@ let seedTicket = 0;
 async function useSeed(seed) {
   const ticket = ++seedTicket;
   const previous = metrics ? String(metrics.seed) : "42";
-  seedPick.disabled = true;
-  seedStatus.textContent = Number(seed) === 42
-    ? "Loading seed 42…"
-    : `Training and testing seed ${seed}. The weights are fit again on a new 240 / 60 / 200 split.`;
+  if (seedPick) seedPick.disabled = true;
+  if (seedStatus) {
+    seedStatus.textContent = Number(seed) === 42
+      ? "Loading seed 42…"
+      : `Training and testing seed ${seed}. The weights are fit again on a new 240 / 60 / 200 split.`;
+  }
   try {
     if (Number(seed) !== 42) {
       const res = await fetch("/api/train", {
@@ -256,11 +263,11 @@ async function useSeed(seed) {
     await loadBundle(seed);
   } catch (error) {
     if (ticket !== seedTicket) return;
-    seedStatus.textContent = error.message;
-    seedPick.value = previous;
-    seedValue.textContent = previous;
+    if (seedStatus) seedStatus.textContent = error.message;
+    if (seedPick) seedPick.value = previous;
+    if (seedValue) seedValue.textContent = previous;
   } finally {
-    if (ticket === seedTicket) seedPick.disabled = false;
+    if (ticket === seedTicket && seedPick) seedPick.disabled = false;
   }
 }
 
@@ -375,14 +382,16 @@ async function boot() {
   wireScoreTabs();
   await loadBundle(42);
   syncStickyPad();
-  seedPick.addEventListener("input", () => {
-    seedValue.textContent = seedPick.value;
-  });
-  seedPick.addEventListener("change", () => {
-    if (seedPick.disabled) return;
-    if (metrics && Number(seedPick.value) === Number(metrics.seed)) return;
-    useSeed(seedPick.value);
-  });
+  if (seedPick) {
+    seedPick.addEventListener("input", () => {
+      if (seedValue) seedValue.textContent = seedPick.value;
+    });
+    seedPick.addEventListener("change", () => {
+      if (seedPick.disabled) return;
+      if (metrics && Number(seedPick.value) === Number(metrics.seed)) return;
+      useSeed(seedPick.value);
+    });
+  }
 }
 
 function fmtDelta(tftValue, rfValue) {
@@ -871,6 +880,10 @@ function rocSvg(curves) {
   chance.setAttribute("tabindex", "0");
   chance.setAttribute("role", "button");
   svg.addEventListener("mousemove", updateCrosshairFromPointer);
+  wrap.addEventListener("mousemove", (event) => {
+    if (!vizFloatTip || vizFloatTip.hidden || !wrap.contains(event.target)) return;
+    positionVizFloatTip(event.clientX, event.clientY);
+  });
   wrap.addEventListener("mouseleave", clearRocFocus);
   const hint = el("p", "viz-hint roc-hint", "Hover a tier curve or legend, then move across the plot to read FPR and TPR at a threshold. The fill is AUC (one-vs-rest).");
   block.append(svg, legend, key, hint);
@@ -1227,9 +1240,11 @@ function chanceCell(row) {
 function paintCohortLists() {
   const rows = sortCohortRows(matchingRows());
   if (activeOption > rows.length - 1) activeOption = 0;
-  cohortCount.textContent = rows.length === 1 && rows[0].id === selectedId
-    ? `${rows[0].id} loaded`
-    : `${rows.length} shown`;
+  if (cohortCount) {
+    cohortCount.textContent = rows.length === 1 && rows[0].id === selectedId
+      ? `${rows[0].id} loaded`
+      : `${rows.length} shown`;
+  }
   whanauClear.hidden = whanauSearch.value.trim() === "";
   whanauSearch.setAttribute("aria-expanded", listOpen ? "true" : "false");
   whanauList.hidden = !listOpen;

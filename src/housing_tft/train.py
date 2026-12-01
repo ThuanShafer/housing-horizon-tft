@@ -23,7 +23,9 @@ from housing_tft.data import (
     INPUT_KEYS,
     Scaler,
     assign_splits,
+    build_split_diagnostics,
     build_windows,
+    resolve_headline_origin,
     category_index,
     fit_scaler,
     future_known_rows,
@@ -205,24 +207,37 @@ def train_seed(
     heads: int = 4,
     patience: int = 5,
     save_checkpoint: bool = False,
+    panel: Path | None = None,
+    n_train: int = 300,
+    n_val: int | None = None,
 ) -> dict:
     """Fit and test one seed, and write the browser bundle to out_dir."""
     torch.set_num_threads(4)
     set_seed(seed)
     started = time.perf_counter()
-    source = ROOT / "data" / "panel.xlsx"
+    source = panel or (ROOT / "data" / "panel.xlsx")
+    if n_val is None:
+        n_val = max(1, int(round(n_train * 0.2)))
     print(f"loading {source}")
     rows = load_panel(source)
     calendar = panel_calendar(rows)
-    print(f"rows {len(rows)} whānau {len({row['whanau_id'] for row in rows})}")
+    n_whanau = len({row["whanau_id"] for row in rows})
+    print(f"rows {len(rows)} whānau {n_whanau}")
     grouped = group_rows(rows)
-    split = assign_splits(list(grouped), seed=seed)
-    print(f"split seed {seed}: fit {len(split.fit)}  val {len(split.val)}  test {len(split.test)}", flush=True)
+    if n_whanau < n_train:
+        raise ValueError(f"panel has {n_whanau} whānau; need at least {n_train} for the requested train split")
+    split = assign_splits(list(grouped), seed=seed, n_train=n_train, n_val=n_val)
+    headline_origin = resolve_headline_origin(grouped)
+    print(
+        f"split seed {seed}: fit {len(split.fit)}  val {len(split.val)}  test {len(split.test)}  "
+        f"origin t={headline_origin}",
+        flush=True,
+    )
     scaler = fit_scaler(grouped, split.fit)
     fit_w, _ = build_windows(grouped, split.fit, scaler)
     val_w, _ = build_windows(grouped, split.val, scaler)
     test_all, _ = build_windows(grouped, split.test, scaler)
-    test_one, test_meta = build_windows(grouped, split.test, scaler, origins=[HEADLINE_ORIGIN])
+    test_one, test_meta = build_windows(grouped, split.test, scaler, origins=[headline_origin])
     print(f"windows: fit {len(fit_w['y_now'])}  val {len(val_w['y_now'])}  test {len(test_all['y_now'])}")
 
     y_all = np.concatenate([fit_w["y_now"], fit_w["y_fut"].reshape(-1)])
@@ -325,7 +340,7 @@ def train_seed(
     cohort = []
     for i, wid in enumerate(test_meta["whanau_id"]):
         series = grouped[wid]
-        board = next(row["local_board"] for row in series if int(row["time_idx"]) == HEADLINE_ORIGIN)
+        board = next(row["local_board"] for row in series if int(row["time_idx"]) == headline_origin)
         actual = {
             "now": _tier(int(test_one["y_now"][i])),
             "h3": _tier(int(test_one["y_fut"][i, 2])),
@@ -347,7 +362,7 @@ def train_seed(
             "probability_h6": [float(v) for v in softmax(pred["future"][i, 5])],
         })
 
-    examples = _examples(grouped, test_meta, test_one, pred, cohort)
+    examples = _examples(grouped, test_meta, test_one, pred, cohort, headline_origin)
     parity = {
         "inputs": {key: _b64(test_one[key][:1]) for key in INPUT_KEYS},
         "now": pred["now"][:1].astype(float).tolist(),
@@ -362,16 +377,41 @@ def train_seed(
     metrics = {
         "task": "Five-tier housing stability, Temporal Fusion Transformer",
         "panel": (
-            f"Workbook tft_synthetic_panel_for_500_whanau, {len(grouped)} whānau, "
-            f"observed {observed_months[0]}–{observed_months[-1]}."
+            f"{source.name}, {len(grouped)} whānau, observed {observed_months[0]}–{observed_months[-1]}. "
+            f"Split {len(split.train)}/{len(split.test)} train/test (seed {seed})."
         ),
         "seed": seed,
         "inner_seed": seed + 1,
-        "families": {"fit": len(split.fit), "validation": len(split.val), "train_pool": 300, "test": len(split.test)},
-        "headline_origin": {"time_idx": HEADLINE_ORIGIN, "label": calendar[HEADLINE_ORIGIN]["month"], "history": f"{calendar[HEADLINE_ORIGIN - 11]['month']}–{calendar[HEADLINE_ORIGIN]['month']}", "forecast_through": calendar[HEADLINE_ORIGIN + 12]["month"]},
+        "families": {
+            "fit": len(split.fit),
+            "validation": len(split.val),
+            "train_pool": len(split.train),
+            "test": len(split.test),
+        },
+        "split_config": {
+            "panel": str(source.relative_to(ROOT)) if source.is_relative_to(ROOT) else str(source),
+            "n_whanau": n_whanau,
+            "n_train": n_train,
+            "n_val": n_val,
+            "train_fraction": round(n_train / n_whanau, 4),
+            "test_fraction": round(len(split.test) / n_whanau, 4),
+        },
+        "headline_origin": {
+            "time_idx": headline_origin,
+            "label": calendar[headline_origin]["month"],
+            "history": f"{calendar[headline_origin - 11]['month']}–{calendar[headline_origin]['month']}",
+            "forecast_through": calendar[min(len(calendar) - 1, headline_origin + 12)]["month"],
+        },
         "parameters": count_parameters(model),
         "config": config,
         "class_counts_fit_windows": [int(v) for v in counts],
+        "split_diagnostics": build_split_diagnostics(
+            grouped,
+            split,
+            headline_origin,
+            fit_y_fut=fit_w["y_fut"],
+            class_counts_fit_windows=[int(v) for v in counts],
+        ),
         "best_val_macro_f1_h6": best_f1,
         "epochs_ran": history[-1]["epoch"],
         "history": history,
@@ -391,7 +431,10 @@ def train_seed(
         "by_ethnicity_h6": by_ethnicity,
         "importance": importance,
         "attention_h6": [float(v) for v in attention],
-        "attention_labels": [calendar[t]["month"] for t in range(HEADLINE_ORIGIN - 11, HEADLINE_ORIGIN + 13)],
+        "attention_labels": [
+            calendar[t]["month"] if 0 < t < len(calendar) and calendar[t] else f"t{t}"
+            for t in range(headline_origin - 11, headline_origin + 13)
+        ],
         "performance_h6": performance(test_one["y_fut"][:, 5], pred["future"][:, 5].argmax(-1), softmax(pred["future"][:, 5])),
         "random_forest": random_forest_evaluation(fit_w, test_one, design_matrix, seed),
         "seconds": round(time.perf_counter() - started, 1),
@@ -405,8 +448,11 @@ def train_seed(
     (out_dir / "parity.json").write_text(json.dumps(parity), encoding="utf-8")
     histories = {
         wid: {
-            "history": _history_rows(grouped[wid]),
-            "future_known": [{key: _jsonable(row[key]) for key in row} for row in future_known_rows(grouped[wid])],
+            "history": _history_rows(grouped[wid], headline_origin),
+            "future_known": [
+                {key: _jsonable(row[key]) for key in row}
+                for row in future_known_rows(grouped[wid], headline_origin)
+            ],
         }
         for wid in test_meta["whanau_id"]
     }
@@ -431,6 +477,9 @@ def main():
     parser.add_argument("--heads", type=int, default=4)
     parser.add_argument("--patience", type=int, default=5)
     parser.add_argument("--out", type=Path, default=ROOT / "web" / "model")
+    parser.add_argument("--panel", type=Path, default=None, help="Panel workbook (default data/panel.xlsx)")
+    parser.add_argument("--n-train", type=int, default=300, help="Whānau in train pool (remainder is test)")
+    parser.add_argument("--n-val", type=int, default=None, help="Validation whānau (default 20 percent of train pool)")
     args = parser.parse_args()
     train_seed(
         args.seed,
@@ -443,6 +492,9 @@ def main():
         heads=args.heads,
         patience=args.patience,
         save_checkpoint=args.out == ROOT / "web" / "model",
+        panel=args.panel,
+        n_train=args.n_train,
+        n_val=args.n_val,
     )
 
 
@@ -461,11 +513,11 @@ def _importance(names, weights, spec) -> list[dict]:
     return rows
 
 
-def _history_rows(series: list[dict]) -> list[dict]:
+def _history_rows(series: list[dict], headline_origin: int = HEADLINE_ORIGIN) -> list[dict]:
     keys = ("whanau_id", "time_idx", "month", *feature_map())
     history = []
     for row in series:
-        if HEADLINE_ORIGIN - 11 <= int(row["time_idx"]) <= HEADLINE_ORIGIN:
+        if headline_origin - 11 <= int(row["time_idx"]) <= headline_origin:
             history.append({key: _jsonable(row[key]) for key in keys if key in row})
     return history
 
@@ -481,7 +533,7 @@ def _jsonable(value):
 EXAMPLE_COUNT = 20
 
 
-def _examples(grouped, meta, arrays, pred, cohort) -> list[dict]:
+def _examples(grouped, meta, arrays, pred, cohort, headline_origin: int = HEADLINE_ORIGIN) -> list[dict]:
     by_id = {row["id"]: row for row in cohort}
     queues = {tier: [] for tier in range(1, 6)}
     for row in cohort:
@@ -513,9 +565,12 @@ def _examples(grouped, meta, arrays, pred, cohort) -> list[dict]:
     id_to_index = {wid: i for i, wid in enumerate(meta["whanau_id"])}
     for wid in chosen:
         i = id_to_index[wid]
-        history = _history_rows(grouped[wid])
+        history = _history_rows(grouped[wid], headline_origin)
         actual_path = [_tier(int(v)) for v in arrays["y_fut"][i]]
-        future_known = [{key: _jsonable(row[key]) for key in row} for row in future_known_rows(grouped[wid])]
+        future_known = [
+            {key: _jsonable(row[key]) for key in row}
+            for row in future_known_rows(grouped[wid], headline_origin)
+        ]
         examples.append({
             "id": wid,
             "history": history,
