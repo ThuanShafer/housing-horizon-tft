@@ -1,19 +1,57 @@
-/* Kotahitanga accents + council waveform page background */
+/* Kotahitanga accents + tessellated page background (CSS pattern, Auckland palette) */
 
 :root {
-  --kotahi-opacity-bg: 1;
+  --kotahi-opacity-bg: 0.34;
+  --kotahi-stain: 0.58;
   --kotahi-opacity-accent: 0.14;
-  --kotahi-wave: url("/assets/waveform-bg.svg");
-  --kotahi-bg: var(--kotahi-wave);
-  --kotahi-bg-tile: 240px 180px;
-  --kotahi-water: var(--kotahi-wave);
-  --kotahi-leaf: var(--kotahi-wave);
+  /* Inspired by https://codepen.io/t_afif/pen/vYddpzK — radial + conic tile */
+  --kotahi-pattern-size: 88px;
+  --kotahi-pattern-c1: color-mix(in srgb, var(--ac-shore) 14%, var(--ac-ocean));
+  --kotahi-pattern-c2: var(--bg);
+  --kotahi-pattern-c3: color-mix(in srgb, var(--ac-leaf) 18%, var(--ac-shore));
+  --kotahi-bg-tile: var(--kotahi-pattern-size) var(--kotahi-pattern-size);
+  --kotahi-waveform: url("/assets/waveform-bg.svg");
+  --kotahi-wave: var(--kotahi-waveform);
+  --kotahi-bg: var(--kotahi-waveform);
+  --kotahi-water: var(--kotahi-waveform);
+  --kotahi-leaf: var(--kotahi-waveform);
   --kotahi-flower: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80' viewBox='0 0 80 80'%3E%3Cg fill='%23EE2E27' opacity='.5'%3E%3Ccircle cx='20' cy='20' r='3'/%3E%3Ccircle cx='60' cy='20' r='2.2'/%3E%3Ccircle cx='40' cy='40' r='4'/%3E%3Ccircle cx='20' cy='60' r='2.2'/%3E%3Ccircle cx='60' cy='60' r='3'/%3E%3C/g%3E%3Cg fill='none' stroke='%23EE2E27' stroke-width='1' opacity='.25'%3E%3Ccircle cx='40' cy='40' r='11'/%3E%3Ccircle cx='40' cy='40' r='6'/%3E%3C/g%3E%3C/svg%3E");
   --kotahi-unity: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64' viewBox='0 0 64 64'%3E%3Crect x='4' y='4' width='24' height='24' rx='6' fill='%231E3D51' opacity='.55'/%3E%3Crect x='36' y='4' width='24' height='24' rx='6' fill='%23428FBF' opacity='.5'/%3E%3Crect x='4' y='36' width='24' height='24' rx='6' fill='%2387AA3E' opacity='.45'/%3E%3Crect x='36' y='36' width='24' height='24' rx='6' fill='%23EE2E27' opacity='.4'/%3E%3C/svg%3E");
 }
 
 body {
   background-color: var(--bg);
+}
+
+/* Shared tessellation (body + sticky header) */
+body::before,
+.site-sticky::before {
+  --s: var(--kotahi-pattern-size);
+  --c1: var(--kotahi-pattern-c1);
+  --c2: var(--kotahi-pattern-c2);
+  --c3: var(--kotahi-pattern-c3);
+  --_g: 50%, #0000 37%, var(--c1) 39% 70%, #0000 72%;
+  --_t: 50%, var(--c2) 40deg, var(--c3) 0 140deg, var(--c2) 0 180deg, #0000 0;
+  --_pos: 47% 50% at;
+  background-color: var(--c2);
+  background-image:
+    radial-gradient(var(--_pos) -10% var(--_g)),
+    radial-gradient(var(--_pos) -10% var(--_g)),
+    radial-gradient(var(--_pos) 110% var(--_g)),
+    radial-gradient(var(--_pos) 110% var(--_g)),
+    conic-gradient(from 0deg at 55% var(--_t)),
+    conic-gradient(from 180deg at 45% var(--_t)),
+    linear-gradient(var(--c2), var(--c2));
+  background-repeat: repeat;
+  background-size: var(--s) var(--s);
+  background-position:
+    0 calc(var(--s) / 2),
+    calc(var(--s) / 2) 0,
+    0 0,
+    calc(var(--s) / 2) calc(var(--s) / 2),
+    calc(var(--s) / 4) 0,
+    calc(var(--s) / 4) 0,
+    0 0;
 }
 
 body::before {
@@ -23,26 +61,46 @@ body::before {
   pointer-events: none;
   z-index: 0;
   opacity: var(--kotahi-opacity-bg);
-  background-color: var(--bg);
-  background-image: var(--kotahi-wave);
-  background-repeat: repeat;
-  background-size: var(--kotahi-bg-tile);
-  background-position: 0 0;
+}
+
+/* Ocean wash over the tessellation so content panels read first */
+body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background: var(--bg);
+  opacity: var(--kotahi-stain);
+}
+
+.site-sticky::before {
+  background-color: var(--c2);
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  body::before {
-    animation: wave-drift 90s linear infinite;
+  body::before,
+  .site-sticky::before {
+    animation: kotahi-pattern-drift 120s linear infinite;
   }
 }
 
-@keyframes wave-drift {
-  from { background-position: 0 0; }
-  to { background-position: 240px 0; } /* one scallop period */
+@keyframes kotahi-pattern-drift {
+  to {
+    background-position:
+      var(--s) calc(var(--s) / 2),
+      calc(var(--s) * 1.5) 0,
+      var(--s) 0,
+      calc(var(--s) * 1.5) calc(var(--s) / 2),
+      calc(var(--s) * 1.25) 0,
+      calc(var(--s) * 1.25) 0,
+      0 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  body::before {
+  body::before,
+  .site-sticky::before {
     animation: none;
   }
 }
@@ -125,7 +183,7 @@ body > *:not(.site-sticky):not(.site-sticky-spacer):not(.skip):not(.viz-float-ti
   width: 5.5rem;
   pointer-events: none;
   opacity: 0.09;
-  background-image: var(--kotahi-wave);
+  background-image: var(--kotahi-waveform);
   background-repeat: repeat;
   background-size: 160px 120px;
   mask-image: linear-gradient(90deg, #000 0%, transparent 100%);
@@ -161,7 +219,7 @@ body > *:not(.site-sticky):not(.site-sticky-spacer):not(.skip):not(.viz-float-ti
   height: 3.5rem;
   pointer-events: none;
   opacity: 0.11;
-  background-image: var(--kotahi-bg);
+  background-image: var(--kotahi-waveform);
   background-repeat: repeat;
   background-size: 120px 90px;
   mask-image: radial-gradient(circle at 100% 100%, #000 0%, transparent 72%);
@@ -182,7 +240,7 @@ body > *:not(.site-sticky):not(.site-sticky-spacer):not(.skip):not(.viz-float-ti
   height: 4.5rem;
   pointer-events: none;
   opacity: 0.08;
-  background-image: var(--kotahi-wave);
+  background-image: var(--kotahi-waveform);
   background-repeat: repeat;
   background-size: 140px 105px;
   mask-image: linear-gradient(135deg, transparent 20%, #000 70%);
@@ -193,7 +251,7 @@ body > *:not(.site-sticky):not(.site-sticky-spacer):not(.skip):not(.viz-float-ti
   width: min(55%, 20rem);
   height: 6rem;
   opacity: 0.09;
-  background-image: var(--kotahi-wave);
+  background-image: var(--kotahi-waveform);
   background-repeat: repeat;
   background-size: 170px 128px;
 }

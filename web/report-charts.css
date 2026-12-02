@@ -41,6 +41,15 @@
   font-weight: 600;
   border: 1px solid var(--rp-line, #cbd5e1);
 }
+.report-page .report-matrix .cell.rp-matrix-zero {
+  opacity: 0.85;
+}
+.report-page .report-matrix .cell.rp-matrix-hit {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rp-leaf, #87aa3e) 55%, transparent);
+}
+.report-page .report-matrix .cell.rp-matrix-miss {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--rp-alert, #ee2e27) 45%, transparent);
+}
 .report-page .report-matrix-note {
   margin: 0.45rem 0 0;
   font-size: 0.76rem;

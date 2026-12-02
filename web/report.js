@@ -38,6 +38,47 @@ const SPLIT_STYLE = {
 
 const BAR_PAIR_GAP = 52;
 
+const RP_THRESH = { deltaHigh: 5, deltaMid: 2.5, f1Good: 0.7, f1Low: 0.35 };
+
+function tdNum(text, extraClass = "") {
+  const td = el("td", `rp-num ${extraClass}`.trim());
+  td.textContent = text;
+  return td;
+}
+
+function classDeltaPp(v) {
+  const a = Math.abs(Number(v));
+  if (!Number.isFinite(a)) return "";
+  if (a >= RP_THRESH.deltaHigh) return "rp-flag rp-flag--high";
+  if (a >= RP_THRESH.deltaMid) return "rp-flag rp-flag--mid";
+  return "";
+}
+
+function classScore01(v) {
+  const n = Number(v);
+  if (!Number.isFinite(n)) return "rp-muted-val";
+  if (n >= RP_THRESH.f1Good) return "rp-good";
+  if (n > 0 && n <= RP_THRESH.f1Low) return "rp-warn";
+  if (n === 0) return "rp-zero";
+  return "";
+}
+
+function classSupport(n) {
+  const v = Number(n);
+  if (v === 0) return "rp-zero";
+  if (v <= 2) return "rp-warn";
+  if (v >= 10) return "rp-good";
+  return "";
+}
+
+function tdTier(label, index) {
+  const td = el("td", "rp-tier-cell");
+  const dot = el("i", "rp-tier-swatch");
+  dot.style.background = TIER_COLORS[index];
+  td.append(dot, document.createTextNode(label));
+  return td;
+}
+
 function tierLabelColor(hex) {
   const r = parseInt(hex.slice(1, 3), 16);
   const g = parseInt(hex.slice(3, 5), 16);
@@ -141,23 +182,28 @@ function groupedTierBars(block, labels) {
   const colW = (barW - BAR_PAIR_GAP) / 2;
   const { fg, barTrain, barTest } = CHART;
   const max = Math.max(...block.train_pool, ...block.test, 1);
+  const poolN = block.train_pool.reduce((a, b) => a + b, 0);
+  const testN = block.test.reduce((a, b) => a + b, 0);
   const xTrain = left;
   const xTest = left + colW + BAR_PAIR_GAP;
   let body = "";
   labels.forEach((label, i) => {
     const y = top + i * rowH;
     body += `<text x="${left - 12}" y="${y + 16}" text-anchor="end" font-size="10" fill="${fg}" font-family=${RP_FONT}>${label}</text>`;
+    const shareGap =
+      poolN && testN
+        ? Math.abs((block.train_pool[i] / poolN) * 100 - (block.test[i] / testN) * 100)
+        : 0;
     [
-      [block.train_pool, barTrain, xTrain],
-      [block.test, barTest, xTest],
-    ].forEach(([counts, fill, x0]) => {
+      [block.train_pool, barTrain, xTrain, fg, false],
+      [block.test, barTest, xTest, shareGap >= RP_THRESH.deltaHigh ? AC.flower : shareGap >= RP_THRESH.deltaMid ? AC.area : fg, shareGap >= RP_THRESH.deltaMid],
+    ].forEach(([counts, fill, x0, numFill, emphasize]) => {
       const bw = (counts[i] / max) * (colW - 4);
       body += `<rect x="${x0}" y="${y}" width="${Math.max(bw, counts[i] ? 2 : 0)}" height="20" fill="${fill}" rx="2"/>`;
-      body += `<text x="${x0 + bw + 6}" y="${y + 14}" font-size="9" fill="${fg}" font-family=${RP_FONT}>${counts[i]}</text>`;
+      const weight = emphasize ? ' font-weight="700"' : "";
+      body += `<text x="${x0 + bw + 6}" y="${y + 14}" font-size="9" fill="${numFill}" font-family=${RP_FONT}${weight}>${counts[i]}</text>`;
     });
   });
-  const poolN = block.train_pool.reduce((a, b) => a + b, 0);
-  const testN = block.test.reduce((a, b) => a + b, 0);
   const h = top + labels.length * rowH + 24;
   return (
     svgOpen(w, h) +
@@ -183,7 +229,10 @@ function stackedCompare(block, labels) {
     ["Test", block.share_pct.test],
   ];
   let svg = svgOpen(w, h);
-  svg += `<text x="44" y="26" font-size="12" font-weight="700" fill="${fg}" font-family=${RP_FONT}>Tier composition (percent). Max |Δ| vs test: ${block.max_abs_pp_vs_test.toFixed(2)} pp</text>`;
+  const maxDelta = block.max_abs_pp_vs_test;
+  const deltaInk =
+    maxDelta >= RP_THRESH.deltaHigh ? AC.flower : maxDelta >= RP_THRESH.deltaMid ? AC.area : fg;
+  svg += `<text x="44" y="26" font-size="12" font-weight="700" fill="${fg}" font-family=${RP_FONT}>Tier composition (percent). Max |Δ| vs test: <tspan fill="${deltaInk}" font-weight="800">${maxDelta.toFixed(2)}</tspan> pp</text>`;
   stacks.forEach(([, shares], si) => {
     const x = si === 0 ? x0 : x1;
     let y = 52;
@@ -294,6 +343,11 @@ function trainingCurves(history, metrics) {
   const losses = history.map((r) => r.val_macro_f1_h6);
   const maxF1 = Math.max(...losses, 0.01);
   const minF1 = Math.min(...losses, 0);
+  const bestF1 = metrics.best_val_macro_f1_h6 ?? Math.max(...losses);
+  let bestEpoch = history[0]?.epoch ?? 1;
+  history.forEach((row) => {
+    if (row.val_macro_f1_h6 >= bestF1 - 0.0005) bestEpoch = row.epoch;
+  });
   const points = history
     .map((row) => {
       const x = pad.l + ((row.epoch - 1) / Math.max(maxEp - 1, 1)) * innerW;
@@ -310,7 +364,12 @@ function trainingCurves(history, metrics) {
       .map((row) => {
         const x = pad.l + ((row.epoch - 1) / Math.max(maxEp - 1, 1)) * innerW;
         const y = pad.t + innerH - ((row.val_macro_f1_h6 - minF1) / (maxF1 - minF1 || 1)) * innerH;
-        return `<circle cx="${x}" cy="${y}" r="3.5" fill="${CHART.bg}" stroke="${barTrain}" stroke-width="1.5"/>`;
+        const isBest = row.epoch === bestEpoch;
+        const r = isBest ? 5 : 3.5;
+        const fill = isBest ? AC.leaf : CHART.bg;
+        const stroke = isBest ? AC.ocean : barTrain;
+        const sw = isBest ? 2 : 1.5;
+        return `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
       })
       .join("") +
     `<text x="${pad.l}" y="${h - 10}" font-size="9" fill="${muted}" font-family=${RP_FONT}>Epoch</text>` +
@@ -330,7 +389,13 @@ function balanceTable(diag) {
     [`Six months (${diag.at_h6.label})`, sum(diag.at_h6.train_pool), sum(diag.at_h6.test), diag.at_h6.max_abs_pp_vs_test],
   ].forEach((row) => {
     const tr = el("tr");
-    row.forEach((cell) => tr.append(el("td", null, typeof cell === "number" ? cell.toFixed(2) : String(cell))));
+    row.forEach((cell, ci) => {
+      if (ci === 3 && typeof cell === "number") {
+        tr.append(tdNum(cell.toFixed(2), classDeltaPp(cell)));
+      } else {
+        tr.append(el("td", null, typeof cell === "number" ? cell.toFixed(2) : String(cell)));
+      }
+    });
     body.append(tr);
   });
   table.append(body);
@@ -345,11 +410,12 @@ function tierDeltaTable(block, labels) {
   const body = el("tbody");
   labels.forEach((label, i) => {
     const tr = el("tr");
+    const delta = block.delta_pp_vs_test[i];
     tr.append(
-      el("td", null, label),
-      el("td", null, block.share_pct.train_pool[i].toFixed(2)),
-      el("td", null, block.share_pct.test[i].toFixed(2)),
-      el("td", null, block.delta_pp_vs_test[i].toFixed(2)),
+      tdTier(label, i),
+      tdNum(block.share_pct.train_pool[i].toFixed(2)),
+      tdNum(block.share_pct.test[i].toFixed(2)),
+      tdNum((delta >= 0 ? "+" : "") + delta.toFixed(2), classDeltaPp(delta)),
     );
     body.append(tr);
   });
@@ -371,12 +437,25 @@ function matrixShortLabels(labels) {
   return labels.map((_, i) => TIER_SHORT[i] || labels[i].split("(")[0].trim());
 }
 
-function reportMatrixCellStyle(count, max) {
+function reportMatrixCellStyle(count, max, row, col) {
+  if (count === 0) {
+    return { background: "#f8fafc", color: "#94a3b8" };
+  }
   const share = count / max;
-  const alpha = 0.12 + 0.78 * share;
+  const isDiag = row === col;
+  if (isDiag) {
+    const alpha = 0.22 + 0.65 * share;
+    return {
+      background: `rgba(135, 170, 62, ${alpha})`,
+      color: share > 0.45 ? CHART.onDark : AC.ocean,
+      fontWeight: "700",
+    };
+  }
+  const alpha = 0.18 + 0.55 * share;
   return {
-    background: `rgba(30, 61, 81, ${alpha})`,
-    color: share > 0.55 ? CHART.onDark : AC.ocean,
+    background: `rgba(238, 46, 39, ${alpha})`,
+    color: share > 0.4 ? CHART.onDark : AC.ocean,
+    fontWeight: "700",
   };
 }
 
@@ -389,16 +468,24 @@ function reportConfusionMatrix(confusion, labels) {
   short.forEach((label) => grid.append(el("div", "h", label)));
   confusion.forEach((row, i) => {
     grid.append(el("div", "lab", short[i]));
-    row.forEach((count) => {
+    row.forEach((count, j) => {
       const cell = el("div", "cell", String(count));
-      const style = reportMatrixCellStyle(count, max);
+      cell.classList.add(i === j && count > 0 ? "rp-matrix-hit" : count > 0 ? "rp-matrix-miss" : "rp-matrix-zero");
+      const style = reportMatrixCellStyle(count, max, i, j);
       cell.style.background = style.background;
       cell.style.color = style.color;
+      if (style.fontWeight) cell.style.fontWeight = style.fontWeight;
       grid.append(cell);
     });
   });
   panel.append(grid);
-  panel.append(el("p", "report-matrix-note", "Rows are actual tier; columns are TFT forecast at six months."));
+  panel.append(
+    el(
+      "p",
+      "report-matrix-note",
+      "Rows are actual tier; columns are TFT forecast at six months. Green = correct tier; red = misclassified whānau.",
+    ),
+  );
   return panel;
 }
 
@@ -633,13 +720,16 @@ async function main() {
     ["Tier", "Test support @ h6", "Recall", "F1"].forEach((c) => head.append(el("th", null, c)));
     supportFig.append(el("thead").appendChild(head).parentNode);
     const body = el("tbody");
+    const perf = metrics.performance_h6?.per_class;
     h6.labels.forEach((label, i) => {
       const tr = el("tr");
+      const f1 = perf?.[i]?.f1 ?? h6.f1[i];
+      const recall = perf?.[i]?.recall ?? h6.recall[i];
       tr.append(
-        el("td", null, label),
-        el("td", null, String(h6.support[i])),
-        el("td", null, `${(100 * h6.recall[i]).toFixed(1)}%`),
-        el("td", null, h6.f1[i].toFixed(3)),
+        tdTier(TIER_SHORT[i] || label, i),
+        tdNum(String(h6.support[i]), classSupport(h6.support[i])),
+        tdNum(`${(100 * recall).toFixed(1)}%`, classScore01(recall)),
+        tdNum(f1.toFixed(3), classScore01(f1)),
       );
       body.append(tr);
     });

@@ -1,4 +1,4 @@
-import { classify, loadModel } from "./tft.js";
+import { classify, counterfactuals, loadModel, randomFamilyHistory } from "./tft.js";
 
 const TIER_COLOR = {
   1: "var(--severe)",
@@ -29,11 +29,17 @@ const scoreRecall = document.querySelector("#score-recall");
 const scoreFoot = document.querySelector("#score-foot");
 const matrixBody = document.querySelector("#matrix-body");
 const driversBody = document.querySelector("#drivers-body");
+const scoreExplainBody = document.querySelector("#score-explain-body");
+let lastClassifyPayload = null;
+let attentionHorizon = 6;
 const cohortBody = document.querySelector("#cohort-body");
 const dictBody = document.querySelector("#dict-body");
 const dictNote = document.querySelector("#dict-note");
 const result = document.querySelector("#result");
 const jsonBox = document.querySelector("#json");
+const jsonViewer = document.querySelector("#json-viewer");
+const jsonViewerTree = document.querySelector("#json-viewer-tree");
+const jsonViewerNote = document.querySelector("#json-viewer-note");
 const formError = document.querySelector("#form-error");
 const whanauSearch = document.querySelector("#whanau-search");
 const whanauList = document.querySelector("#whanau-list");
@@ -423,6 +429,30 @@ function fmtMetricValue(value) {
   return value === null || value === undefined ? "—" : fmt(value);
 }
 
+function metricTone(value) {
+  const v = Number(value);
+  if (!Number.isFinite(v)) return "";
+  if (v >= 0.75) return "val-strong";
+  if (v >= 0.55) return "val-mid";
+  if (v > 0 && v < 0.35) return "val-weak";
+  if (v === 0) return "val-zero";
+  return "";
+}
+
+function supportTone(n) {
+  const v = Number(n);
+  if (v === 0) return "val-zero";
+  if (v <= 2) return "val-weak";
+  if (v >= 10) return "val-strong";
+  return "";
+}
+
+function numericTd(text, tone = "") {
+  const td = el("td", ["n", tone].filter(Boolean).join(" "));
+  td.textContent = text;
+  return td;
+}
+
 function comparisonTable(headings, rows) {
   const table = el("table", "compare-table");
   const head = el("tr");
@@ -432,6 +462,36 @@ function comparisonTable(headings, rows) {
   rows.forEach((cells) => {
     const row = el("tr");
     cells.forEach((text, i) => row.append(el("td", i ? "n" : null, text)));
+    body.append(row);
+  });
+  table.append(body);
+  return table;
+}
+
+function comparisonHorizonTable(tftOrigin, rfOrigin) {
+  const headings = ["Horizon", "TFT macro-F1", "Forest macro-F1", "Δ F1", "TFT accuracy", "Forest accuracy", "Δ accuracy"];
+  const specs = [
+    ["Latest month", tftOrigin.now, rfOrigin.now, false],
+    ["+3 months", tftOrigin.h3, rfOrigin.h3, false],
+    ["+6 months", tftOrigin.h6, rfOrigin.h6, true],
+    ["+12 months", tftOrigin.h12, rfOrigin.h12, false],
+  ];
+  const table = el("table", "compare-table");
+  const head = el("tr");
+  headings.forEach((label, i) => head.append(el("th", i ? "n" : null, label)));
+  table.append(el("thead").appendChild(head).parentNode);
+  const body = el("tbody");
+  specs.forEach(([label, tftH, rfH, headline]) => {
+    const row = el("tr", headline ? "row-headline" : "");
+    row.append(
+      el("td", null, label),
+      numericTd(fmt(tftH.macro_f1), metricTone(tftH.macro_f1)),
+      numericTd(fmt(rfH.macro_f1), metricTone(rfH.macro_f1)),
+      deltaCell(tftH.macro_f1, rfH.macro_f1),
+      numericTd(pct(tftH.accuracy), metricTone(tftH.accuracy)),
+      numericTd(pct(rfH.accuracy), metricTone(rfH.accuracy)),
+      deltaCell(tftH.accuracy, rfH.accuracy),
+    );
     body.append(row);
   });
   table.append(body);
@@ -473,22 +533,15 @@ function renderScoreCompare() {
   ].forEach(([label, value, note], index) => {
     const card = el("div", index === 2 ? "stat mark" : "stat");
     const shown = index === 2 || index === 3 ? fmtDelta(index === 2 ? tft.h6.macro_f1 : tft.h6.accuracy, index === 2 ? rfTest.h6.macro_f1 : rfTest.h6.accuracy) : fmt(value);
-    card.append(el("span", null, label), el("b", null, shown), el("span", null, note));
+    const tone = index < 2 ? metricTone(value) : deltaF1 > 0 && index === 2 ? "val-strong" : deltaF1 < 0 && index === 2 ? "val-weak" : "";
+    card.append(el("span", null, label), el("b", tone, shown), el("span", null, note));
     stats.append(card);
   });
   scoreStats.append(stats);
 
   const viz = el("div", "compare-viz");
   viz.append(el("h3", null, "Macro-F1 and accuracy by horizon"));
-  viz.append(comparisonTable(
-    ["Horizon", "TFT macro-F1", "Forest macro-F1", "Δ F1", "TFT accuracy", "Forest accuracy", "Δ accuracy"],
-    [
-      ["Latest month", fmt(tft.now.macro_f1), fmt(rfTest.now.macro_f1), fmtDelta(tft.now.macro_f1, rfTest.now.macro_f1), pct(tft.now.accuracy), pct(rfTest.now.accuracy), fmtDelta(tft.now.accuracy, rfTest.now.accuracy)],
-      ["+3 months", fmt(tft.h3.macro_f1), fmt(rfTest.h3.macro_f1), fmtDelta(tft.h3.macro_f1, rfTest.h3.macro_f1), pct(tft.h3.accuracy), pct(rfTest.h3.accuracy), fmtDelta(tft.h3.accuracy, rfTest.h3.accuracy)],
-      ["+6 months", fmt(tft.h6.macro_f1), fmt(rfTest.h6.macro_f1), fmtDelta(tft.h6.macro_f1, rfTest.h6.macro_f1), pct(tft.h6.accuracy), pct(rfTest.h6.accuracy), fmtDelta(tft.h6.accuracy, rfTest.h6.accuracy)],
-      ["+12 months", fmt(tft.h12.macro_f1), fmt(rfTest.h12.macro_f1), fmtDelta(tft.h12.macro_f1, rfTest.h12.macro_f1), pct(tft.h12.accuracy), pct(rfTest.h12.accuracy), fmtDelta(tft.h12.accuracy, rfTest.h12.accuracy)],
-    ],
-  ));
+  viz.append(comparisonHorizonTable(tft, rfTest));
   viz.append(el("h3", null, "Six-month classification metrics"));
   const metricRows = [
     ["Accuracy", tftPerf.accuracy, rfPerf.accuracy],
@@ -505,7 +558,7 @@ function renderScoreCompare() {
   const metricBody = el("tbody");
   metricRows.forEach(([label, a, b]) => {
     const row = el("tr");
-    row.append(el("td", null, label), el("td", "n", fmtMetricValue(a)), el("td", "n", fmtMetricValue(b)), deltaCell(a, b));
+    row.append(el("td", null, label), numericTd(fmtMetricValue(a), metricTone(a)), numericTd(fmtMetricValue(b), metricTone(b)), deltaCell(a, b));
     metricBody.append(row);
   });
   metricTable.append(metricBody);
@@ -527,12 +580,12 @@ function renderScoreCompare() {
     const row = el("tr");
     row.append(
       el("td", null, label),
-      el("td", "n", String(tft.h6.support[i])),
-      el("td", "n", pct(tft.h6.recall[i])),
-      el("td", "n", pct(rfTest.h6.recall[i])),
+      numericTd(String(tft.h6.support[i]), supportTone(tft.h6.support[i])),
+      numericTd(pct(tft.h6.recall[i]), metricTone(tft.h6.recall[i])),
+      numericTd(pct(rfTest.h6.recall[i]), metricTone(rfTest.h6.recall[i])),
       deltaCell(tft.h6.recall[i], rfTest.h6.recall[i]),
-      el("td", "n", fmt(tft.h6.f1[i])),
-      el("td", "n", fmt(rfTest.h6.f1[i])),
+      numericTd(fmt(tft.h6.f1[i]), metricTone(tft.h6.f1[i])),
+      numericTd(fmt(rfTest.h6.f1[i]), metricTone(rfTest.h6.f1[i])),
       deltaCell(tft.h6.f1[i], rfTest.h6.f1[i]),
     );
     recallBody.append(row);
@@ -550,6 +603,7 @@ function renderScoreCompare() {
   const fit = metrics.families;
   const through = metrics.headline_origin.forecast_through || metrics.headline_origin.forecast_year;
   scoreFoot.append(el("p", "section-note", `TFT: seed ${metrics.inner_seed} holds out ${fit.validation} for early stopping on ${fit.fit} windows. Forest: ${rf.note} Seed ${metrics.seed} · ${fit.test} test whānau · window ${metrics.headline_origin.history} through ${through}.`));
+  renderScoreExplain();
 }
 
 function renderScore() {
@@ -585,7 +639,8 @@ function renderScore() {
       ];
   headlineCards.forEach(([label, value, note], index) => {
     const card = el("div", index === 1 ? "stat mark" : "stat");
-    card.append(el("span", null, label), el("b", null, fmt(value)), el("span", null, note));
+    const val = el("b", metricTone(value), fmt(value));
+    card.append(el("span", null, label), val, el("span", null, note));
     stats.append(card);
   });
   scoreStats.append(stats);
@@ -609,7 +664,12 @@ function renderScore() {
   const body = el("tbody");
   test.h6.labels.forEach((label, i) => {
     const row = el("tr");
-    row.append(el("td", null, label), el("td", "n", String(test.h6.support[i])), el("td", "n", pct(test.h6.recall[i])), el("td", "n", fmt(test.h6.f1[i])));
+    row.append(
+      el("td", null, label),
+      numericTd(String(test.h6.support[i]), supportTone(test.h6.support[i])),
+      numericTd(pct(test.h6.recall[i]), metricTone(test.h6.recall[i])),
+      numericTd(fmt(test.h6.f1[i]), metricTone(test.h6.f1[i])),
+    );
     body.append(row);
   });
   table.append(body);
@@ -626,6 +686,7 @@ function renderScore() {
     ? `${rf.note} Seed ${metrics.seed} · ${fit.train_pool} train / ${fit.test} test · fit on ${fit.fit}. Window ${metrics.headline_origin.history}, forecast through ${through}.`
     : `Seed ${metrics.seed} · ${fit.train_pool} train / ${fit.test} test · seed ${metrics.inner_seed} holds out ${fit.validation} for early stopping · fit on ${fit.fit}. Window ${metrics.headline_origin.history}, forecast through ${through}.`;
   scoreFoot.append(el("p", "section-note", seedText));
+  renderScoreExplain();
 }
 
 function metricBlock(perf) {
@@ -640,7 +701,8 @@ function metricBlock(perf) {
     ["AUC-ROC", perf.auc_macro],
   ].forEach(([label, value]) => {
     const card = el("div", "metric");
-    card.append(el("span", null, label), el("b", null, value === null || value === undefined ? "—" : fmt(value)));
+    const tone = value === null || value === undefined ? "" : metricTone(value);
+    card.append(el("span", null, label), el("b", tone, value === null || value === undefined ? "—" : fmt(value)));
     grid.append(card);
   });
   wrap.append(grid);
@@ -891,13 +953,29 @@ function rocSvg(curves) {
   return wrap;
 }
 
-function matrixCellColors(count, max) {
-  const share = count / max;
+function matrixCellColors(count, max, row, col) {
   const tone = getComputedStyle(document.documentElement);
-  const [r, g, b] = tone.getPropertyValue("--signal").trim().replace("#", "").match(/../g).map((part) => parseInt(part, 16));
+  if (count === 0) {
+    return {
+      background: "color-mix(in srgb, var(--line) 35%, transparent)",
+      color: tone.getPropertyValue("--muted").trim(),
+    };
+  }
+  const share = count / max;
+  const isDiag = row === col;
+  if (isDiag) {
+    const leaf = tone.getPropertyValue("--metric-recall").trim() || "#87aa3e";
+    const [r, g, b] = leaf.replace("#", "").match(/../g).map((part) => parseInt(part, 16));
+    return {
+      background: `rgba(${r}, ${g}, ${b}, ${0.22 + 0.62 * share})`,
+      color: share > 0.5 ? tone.getPropertyValue("--bg").trim() : tone.getPropertyValue("--ink").trim(),
+    };
+  }
+  const alert = tone.getPropertyValue("--severe").trim() || "#ee2e27";
+  const [r, g, b] = alert.replace("#", "").match(/../g).map((part) => parseInt(part, 16));
   return {
-    background: `rgba(${r}, ${g}, ${b}, ${0.16 + 0.72 * share})`,
-    color: share > 0.62 ? tone.getPropertyValue("--bg").trim() : tone.getPropertyValue("--ink").trim(),
+    background: `rgba(${r}, ${g}, ${b}, ${0.14 + 0.48 * share})`,
+    color: share > 0.45 ? tone.getPropertyValue("--bg").trim() : tone.getPropertyValue("--ink").trim(),
   };
 }
 
@@ -997,7 +1075,7 @@ function matrix(confusion, labels) {
       cell.tabIndex = 0;
       cell.setAttribute("role", "button");
       cell.setAttribute("aria-label", `${count} whānau, actual ${labels[i]}, forecast ${labels[j]}`);
-      const colors = matrixCellColors(count, max);
+      const colors = matrixCellColors(count, max, i, j);
       cell.style.background = colors.background;
       cell.style.color = colors.color;
       cell.addEventListener("focus", (event) => activateMatrixCell(grid, confusion, labels, i, j, event));
@@ -1040,20 +1118,192 @@ function activateMatrixCell(grid, confusion, labels, row, col, event) {
   showVizFloatTip(matrixTipNodes(labels, row, col, { ...stats, tn, fp }), x, y, "matrix-tip");
 }
 
+function importanceRows(key, limit = 10) {
+  const rows = metrics?.importance?.[key] || [];
+  return rows.slice(0, limit).map((row) => ({
+    name: row.name,
+    domain: row.domain,
+    sensitive: row.sensitive,
+    description: model?.byName?.[row.name]?.description || "",
+    weight: row.weight,
+  }));
+}
+
+function explainChartKey() {
+  const list = el("ul", "notes explain-key");
+  [
+    "Domain share — variable-selection weights rolled up by input domain (this whānau).",
+    "Heatmap — encoder emphasis per history month (rows = inputs, columns = months).",
+    "Attention — which timeline positions the forecast query uses (The call · 3 / 6 / 12 mo).",
+    "What-if — Δ probability for bounded policy levers at six months (The call).",
+    "Cohort bars — mean weights over held-out test whānau (below and Score tab).",
+  ].forEach((line) => list.append(el("li", null, line)));
+  return list;
+}
+
+function attentionBarsChart(labels, weights, subtitle) {
+  const wrap = el("div", "attn-labeled-wrap");
+  if (subtitle) wrap.append(el("p", "section-note", subtitle));
+  const max = Math.max(...weights, 1e-9);
+  const attnWrap = el("div", "attn-wrap");
+  const attn = el("div", "attn");
+  weights.forEach((weight, index) => {
+    const bar = el("span");
+    bar.style.height = `${Math.max(4, (weight / max) * 100)}%`;
+    bar.style.background = index < 12 ? "var(--accent)" : "var(--risk)";
+    bar.title = `${labels[index]} · ${weight.toFixed(3)}`;
+    attn.append(bar);
+  });
+  attnWrap.append(attn);
+  const xlab = el("div", "attn-xlabels");
+  labels.forEach((label, index) => {
+    const tick = el("span");
+    const show = index < 12 ? index % 2 === 0 : index % 3 === 1;
+    if (show) tick.textContent = prettyMonth(label, false);
+    tick.title = label;
+    xlab.append(tick);
+  });
+  wrap.append(attnWrap, xlab);
+  return wrap;
+}
+
+function counterfactualChart(report) {
+  const chart = el("div", "cf-chart");
+  const maxAbs = Math.max(0.01, ...report.scenarios.map((row) => Math.abs(row.delta_top_probability)));
+  report.scenarios.forEach((row) => {
+    const line = el("div", "cf-chart-row");
+    const label = el("span", "cf-label", row.label);
+    label.title = row.note;
+    const track = el("div", "cf-track");
+    const fill = document.createElement("i");
+    const delta = row.delta_top_probability;
+    const width = (Math.abs(delta) / maxAbs) * 50;
+    fill.style.width = `${width}%`;
+    fill.style.background = delta >= 0 ? "var(--stable)" : "var(--risk)";
+    if (delta < 0) {
+      fill.style.marginLeft = `${50 - width}%`;
+    } else {
+      fill.style.marginLeft = "50%";
+    }
+    track.append(fill);
+    line.append(label, track, el("span", "num", `${delta > 0 ? "+" : ""}${delta.toFixed(3)}`));
+    chart.append(line);
+  });
+  chart.append(el("p", "viz-hint", "Centre is the baseline top-tier probability. Bars show ΔP for the forecast tier under each scenario."));
+  return chart;
+}
+
+function renderScoreExplain() {
+  if (!scoreExplainBody || !metrics?.importance) return;
+  clear(scoreExplainBody);
+  const n = metrics.families?.test ?? cohort.length;
+  scoreExplainBody.append(
+    barBlock(`Encoder selection · mean over ${n} test histories`, importanceRows("history", 10)),
+    barBlock("Static selection · test cohort mean", importanceRows("static", 8)),
+  );
+  if (metrics.importance.future?.length) {
+    scoreExplainBody.append(barBlock("Known-future selection · test cohort mean", importanceRows("future", 8)));
+  }
+  if (metrics.attention_h6?.length && metrics.attention_labels?.length) {
+    scoreExplainBody.append(el("h4", null, "Mean attention at the six-month query"));
+    scoreExplainBody.append(attentionBarsChart(
+      metrics.attention_labels,
+      metrics.attention_h6,
+      "Teal: history months. Ochre: known-future months. Averaged over held-out whānau at the forecast origin.",
+    ));
+  }
+  const ab = metrics.ablation_h6;
+  if (ab) {
+    scoreExplainBody.append(el("p", "section-note", `Input ablation (no retrain): macro-F1 at six months is ${fmt(ab.full.macro_f1)} with all inputs and ${fmt(ab.without_gambling_and_justice.macro_f1)} with gambling and justice cleared.`));
+  }
+}
+
+function domainShareBlock(title, domains) {
+  if (!domains?.length) return el("div");
+  const wrap = el("div");
+  wrap.append(el("h3", null, title));
+  const bars = el("div", "bars domain-bars");
+  const max = Math.max(...domains.map((row) => row.share));
+  domains.slice(0, 6).forEach((row) => {
+    const line = el("div", "bar-row");
+    line.append(el("span", null, row.domain));
+    const track = el("div", "bar");
+    const fill = document.createElement("i");
+    fill.style.width = `${(row.share / max) * 100}%`;
+    fill.style.background = domainColor(row.domain);
+    track.append(fill);
+    line.append(track, el("span", "num", pct(row.share)));
+    bars.append(line);
+  });
+  wrap.append(bars);
+  return wrap;
+}
+
+function vsnHeatmap(block, title) {
+  if (!block?.weights?.length) return el("div");
+  const wrap = el("div", "vsn-heat-wrap");
+  wrap.append(el("h3", null, title));
+  const top = block.top_features.slice(0, 8);
+  const nameToIndex = Object.fromEntries(block.feature_names.map((name, index) => [name, index]));
+  const matrix = document.createElement("table");
+  matrix.className = "vsn-heat";
+  matrix.setAttribute("role", "grid");
+  const head = document.createElement("tr");
+  head.append(el("th", "feat", "Input"));
+  block.month_labels.forEach((label) => head.append(el("th", "mo", prettyMonth(label, false))));
+  matrix.append(head);
+  let peak = 0;
+  top.forEach((feat) => {
+    const fi = nameToIndex[feat.name];
+    block.weights.forEach((monthRow) => { peak = Math.max(peak, monthRow[fi] || 0); });
+  });
+  peak = peak || 1;
+  top.forEach((feat) => {
+    const fi = nameToIndex[feat.name];
+    const tr = document.createElement("tr");
+    if (feat.sensitive) tr.className = "sensitive";
+    const label = el("td", "feat", feat.name.replaceAll("_", " "));
+    label.title = feat.description;
+    tr.append(label);
+    block.weights.forEach((monthRow, monthIndex) => {
+      const w = monthRow[fi] || 0;
+      const cell = el("td", "cell");
+      const intensity = w / peak;
+      cell.style.background = `color-mix(in srgb, ${domainColor(feat.domain)} ${Math.round(18 + intensity * 72)}%, transparent)`;
+      cell.title = `${block.month_labels[monthIndex]} · ${feat.name} · ${fmt(w)}`;
+      tr.append(cell);
+    });
+    matrix.append(tr);
+  });
+  wrap.append(matrix);
+  wrap.append(el("p", "section-note", "Each row is one input; columns are encoder months. Colour intensity is the variable-selection weight (association, not causation)."));
+  return wrap;
+}
+
 function renderDrivers(output) {
   clear(driversBody);
-  if (output) {
+  driversBody.append(explainChartKey());
+  if (output?.selection) {
+    driversBody.append(el("p", "section-note", "Weights for the whānau on the right. Amber marks a sensitive input. These are associations, not causes."));
+    driversBody.append(domainShareBlock("History domains (average month)", output.selection.history.domains));
+    if (output.selection.static?.domains?.length) {
+      driversBody.append(domainShareBlock("Static domains", output.selection.static.domains));
+    }
+    driversBody.append(vsnHeatmap(output.selection.history, "History weights over time"));
+    if (output.selection.future?.at_horizon?.[6]?.length) {
+      driversBody.append(barBlock("Known-future inputs at the 6-month decoder step", output.selection.future.at_horizon[6].slice(0, 6)));
+    }
+    driversBody.append(barBlock("Strongest history inputs (mean)", output.variables.history.slice(0, 6)));
+    driversBody.append(barBlock("Static inputs", output.variables.static.slice(0, 4)));
+  } else if (output) {
     driversBody.append(el("p", "section-note", "Weights for the whānau on the right. Amber marks a sensitive input. These are associations, not causes."));
     driversBody.append(barBlock("This history", output.variables.history.slice(0, 6)));
     driversBody.append(barBlock("Static inputs for this whānau", output.variables.static.slice(0, 4)));
   }
-  const hist = metrics.importance.history;
-  const lead = hist.slice(0, 3).map((row) => row.name.replaceAll("_", " ")).join(", ");
-  driversBody.append(el("p", "section-note", `Across all 200 test histories the encoder leans on ${lead}.`));
-  const eth = metrics.importance.static.find((row) => row.name === "ethnicity");
-  if (eth) driversBody.append(el("p", "section-note", `Ethnicity’s average static weight is ${fmt(eth.weight)}. The generator does not use ethnicity as a cause of the tier.`));
-  const ab = metrics.ablation_h6;
-  driversBody.append(el("p", "section-note", `Clearing gambling and justice inputs, without retraining, moves six-month macro-F1 from ${fmt(ab.full.macro_f1)} to ${fmt(ab.without_gambling_and_justice.macro_f1)}.`));
+  const nTest = metrics.families?.test ?? cohort.length;
+  if (metrics.importance?.history?.length) {
+    driversBody.append(barBlock(`Test cohort · mean encoder weights (${nTest} whānau)`, importanceRows("history", 8)));
+  }
 }
 
 function barBlock(title, rows) {
@@ -1316,6 +1566,8 @@ function selectFamily(row, opts = {}) {
   if (payload) {
     activeExample = example || { id: row.id, ...payload, actual: row.actual };
     jsonBox.value = JSON.stringify(payload, null, 2);
+    lastClassifyPayload = payload;
+    attentionHorizon = 6;
     paintResult(classify(model, payload), activeExample);
   } else {
     activeExample = { id: row.id, actual: row.actual };
@@ -1467,12 +1719,74 @@ function factCard(label, tier) {
   return card;
 }
 
+function renderAttentionBlock(output, mount) {
+  const byH = output.attention_by_horizon || { 6: output.attention };
+  const tabs = el("div", "horizon-tabs");
+  [3, 6, 12].forEach((months) => {
+    const btn = el("button", months === attentionHorizon ? "horizon-tab active" : "horizon-tab", `${months} mo`);
+    btn.type = "button";
+    btn.setAttribute("aria-pressed", months === attentionHorizon ? "true" : "false");
+    btn.addEventListener("click", () => {
+      attentionHorizon = months;
+      clear(mount);
+      mount.append(renderAttentionBlock(output, mount));
+    });
+    tabs.append(btn);
+  });
+  const slice = byH[String(attentionHorizon)] || output.attention;
+  const wrap = el("div");
+  wrap.append(
+    tabs,
+    attentionBarsChart(
+      slice.labels,
+      slice.weights,
+      `Attention for the ${attentionHorizon}-month forecast query. Hover a bar for the exact weight.`,
+    ),
+  );
+  return wrap;
+}
+
+function renderCounterfactualPanel(payload) {
+  const wrap = el("div", "counterfactual-wrap");
+  wrap.append(el("h3", null, "What-if at six months"));
+  try {
+    const report = counterfactuals(model, payload);
+    const table = document.createElement("table");
+    table.className = "counter-table";
+    const head = document.createElement("tr");
+    ["Scenario", "Forecast", "P(top)", "ΔP(top)", ""].forEach((label) => head.append(el("th", null, label)));
+    table.append(head);
+    report.scenarios.forEach((row) => {
+      const tr = document.createElement("tr");
+      const title = el("td", null, row.label);
+      title.title = row.note;
+      tr.append(title);
+      const tier = el("td", row.tier_changed ? "cf-changed" : null, row.short);
+      const delta = row.probability - report.baseline.probability;
+      tr.append(tier, el("td", "num", pct(row.probability)), el("td", "num", `${delta > 0 ? "+" : ""}${delta.toFixed(3)}`));
+      tr.append(el("td", "cf-flag", row.tier_changed ? "Tier shift" : "—"));
+      table.append(tr);
+    });
+    wrap.append(el("p", "section-note", `Baseline: ${report.baseline.short} at ${pct(report.baseline.probability)}.`));
+    wrap.append(counterfactualChart(report));
+    wrap.append(table);
+    wrap.append(el("p", "section-note", report.disclaimer));
+  } catch (error) {
+    wrap.append(el("p", "error", String(error.message || error)));
+  }
+  return wrap;
+}
+
 function paintResult(output, example) {
   renderDrivers(output);
   const top = output.variables.history[0];
-  document.querySelector("#flow-weights").textContent = output.variables.history.slice(0, 3).map((row) => row.name.replaceAll("_", " ")).join(" · ");
+  const domainLead = output.selection?.history?.domains?.slice(0, 2).map((row) => row.domain).join(" and ") || "";
+  document.querySelector("#flow-weights").textContent = domainLead
+    ? `Domains: ${domainLead}. Inputs: ${output.variables.history.slice(0, 3).map((row) => row.name.replaceAll("_", " ")).join(" · ")}`
+    : output.variables.history.slice(0, 3).map((row) => row.name.replaceAll("_", " ")).join(" · ");
   document.querySelector("#flow-out").textContent = `${output.classification.short}, ${pct(output.classification.probability)}. Latest month: ${output.nowcast.short}.`;
-  const peak = output.attention.weights.map((weight, index) => [weight, output.attention.labels[index]]).sort((a, b) => b[0] - a[0])[0];
+  const attnSlice = (output.attention_by_horizon && output.attention_by_horizon["6"]) || output.attention;
+  const peak = attnSlice.weights.map((weight, index) => [weight, attnSlice.labels[index]]).sort((a, b) => b[0] - a[0])[0];
   document.querySelector("#flow-attend").textContent = peak ? `Strongest month in this case: ${peak[1]}.` : "Attention over the 24 months.";
   document.querySelector("#flow-input").textContent = top ? `This case leans first on ${top.name.replaceAll("_", " ")}.` : "Static identity and place, the observed past, and a known future calendar.";
   clear(result);
@@ -1514,20 +1828,14 @@ function paintResult(output, example) {
   });
   result.append(path);
 
-  result.append(el("h3", null, "Attention for the six-month query"));
-  const attnWrap = el("div", "attn-wrap");
-  const attn = el("div", "attn");
-  const max = Math.max(...output.attention.weights);
-  output.attention.weights.forEach((weight, index) => {
-    const bar = el("span");
-    bar.style.height = `${Math.max(4, (weight / max) * 100)}%`;
-    bar.style.background = index < 12 ? "var(--accent)" : "var(--risk)";
-    bar.title = `${output.attention.labels[index]} ${weight.toFixed(3)}`;
-    attn.append(bar);
-  });
-  attnWrap.append(attn);
-  result.append(attnWrap);
-  result.append(el("p", "section-note", "Teal bars are the twelve history months. Ochre bars are the twelve forecast months."));
+  const attnMount = el("div");
+  attnMount.append(renderAttentionBlock(output, attnMount));
+  result.append(el("h3", null, "Attention by forecast horizon"));
+  result.append(attnMount);
+
+  if (lastClassifyPayload) {
+    result.append(renderCounterfactualPanel(lastClassifyPayload));
+  }
 
   result.append(el("h3", null, "Strongest history inputs for this case"));
   const list = el("ul", "notes");
@@ -1549,8 +1857,68 @@ function tierCard(label, packed) {
   const card = el("div", "card");
   card.style.borderTopColor = TIER_COLOR[packed.tier_id];
   card.append(el("p", "kicker", label), el("p", "tier-name", packed.name), el("p", null, `${pct(packed.probability)} · margin ${fmt(packed.margin)}`));
-  if (packed.low_confidence) card.append(el("p", "section-note", "Low score. A person should look at this case."));
+  if (packed.low_confidence) card.append(el("p", "section-note", "Low score. A caseworker should look at this case."));
   return card;
+}
+
+function jsonTypeLabel(value) {
+  if (value === null) return "null";
+  if (Array.isArray(value)) return `Array(${value.length})`;
+  if (typeof value === "object") return `Object{${Object.keys(value).length}}`;
+  return typeof value;
+}
+
+function jsonLeafText(value) {
+  if (value === null) return "null";
+  if (typeof value === "string") return JSON.stringify(value);
+  if (typeof value === "boolean") return value ? "true" : "false";
+  return String(value);
+}
+
+function appendJsonTree(parent, key, value, depth = 0) {
+  if (value !== null && typeof value === "object") {
+    const details = document.createElement("details");
+    details.className = "json-branch";
+    details.open = depth < 2;
+    const summary = document.createElement("summary");
+    if (key !== null) summary.append(el("span", "json-key", key), document.createTextNode(": "));
+    summary.append(el("span", "json-meta", jsonTypeLabel(value)));
+    details.append(summary);
+    const inner = el("div", "json-tree-inner");
+    const entries = Array.isArray(value) ? value.map((entry, index) => [String(index), entry]) : Object.entries(value);
+    entries.forEach(([childKey, childValue]) => appendJsonTree(inner, childKey, childValue, depth + 1));
+    details.append(inner);
+    parent.append(details);
+    return;
+  }
+  const leaf = el("div", "json-leaf");
+  if (key !== null) leaf.append(el("span", "json-key", key), document.createTextNode(": "));
+  const kind = value === null ? "null" : typeof value;
+  leaf.append(el("span", `json-value json-${kind}`, jsonLeafText(value)));
+  parent.append(leaf);
+}
+
+function openJsonViewer() {
+  jsonViewerNote.textContent = "";
+  clear(jsonViewerTree);
+  const trimmed = jsonBox.value.trim();
+  if (!trimmed) {
+    jsonViewerNote.textContent = "Paste or generate JSON first.";
+    jsonViewer.showModal();
+    return;
+  }
+  try {
+    const data = trimmed.startsWith("{") || trimmed.startsWith("[") ? JSON.parse(trimmed) : payloadFromText(trimmed);
+    appendJsonTree(jsonViewerTree, null, data);
+    const months = Array.isArray(data) ? data.length : data?.history?.length;
+    if (months) jsonViewerNote.textContent = `${months} month${months === 1 ? "" : "s"} in view. Expand nodes to inspect fields.`;
+    jsonViewer.showModal();
+  } catch (error) {
+    jsonViewerNote.textContent = error instanceof SyntaxError
+      ? "That text is not valid JSON."
+      : (error.message || "Could not parse the pasted table.");
+    jsonViewer.showModal();
+  }
 }
 
 function payloadFromText(text) {
@@ -1684,6 +2052,8 @@ function classifyPayload(payload) {
   selectedId = null;
   whanauSearch.value = "";
   listOpen = false;
+  lastClassifyPayload = payload;
+  attentionHorizon = 6;
   paintResult(classify(model, payload), null);
   paintCohortLists();
 }
@@ -1699,7 +2069,35 @@ function runText() {
   }
 }
 
+function fillRandomFamily() {
+  if (!model) {
+    formError.textContent = "The model is still loading.";
+    return;
+  }
+  formError.textContent = "";
+  try {
+    const origin = metrics?.headline_origin?.time_idx ?? 24;
+    const payload = randomFamilyHistory(model, origin);
+    activeExample = null;
+    selectedId = null;
+    whanauSearch.value = "";
+    listOpen = false;
+    jsonBox.value = JSON.stringify(payload, null, 2);
+    jsonBox.focus();
+    paintCohortLists();
+  } catch (error) {
+    formError.textContent = error.message;
+  }
+}
+
 document.querySelector("#run").addEventListener("click", runText);
+document.querySelector("#random-family").addEventListener("click", fillRandomFamily);
+document.querySelector("#view-json").addEventListener("click", openJsonViewer);
+document.querySelector("#json-viewer-close").addEventListener("click", () => jsonViewer.close());
+jsonViewer.addEventListener("cancel", (event) => {
+  event.preventDefault();
+  jsonViewer.close();
+});
 document.querySelector("#download-year").addEventListener("click", () => {
   const blob = new Blob([jsonBox.value], { type: "application/json" });
   const link = document.createElement("a");

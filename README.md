@@ -2,9 +2,9 @@
 
 A Temporal Fusion Transformer that forecasts one of five housing-stability tiers for a whānau. The portal loads the fitted weights in the browser and classifies an uploaded JSON file.
 
-This is a research prototype on an Auckland panel of 500 whānau × 60 observed months (January 2022–December 2026) in `data/panel.xlsx` (sheet **Panel**; **Forecast** rows are dropped). It is not a determination of homelessness, eligibility, or who should receive support.
+This is a research prototype on an Auckland panel of **100 whānau × 36 observed months** (December 2023–November 2026) in **`data/panel_100.xlsx`** (sheet **Panel**; **Forecast** rows are dropped). The published seed-**42** bundle was trained from that workbook. It is not a determination of homelessness, eligibility, or who should receive support.
 
-To train on another extract, replace that workbook (same 50-feature schema) or regenerate a compatible panel with `PYTHONPATH=src python -m housing_tft.simulate`, then rerun training.
+To train on another extract, replace **`data/panel_100.xlsx`** with a compatible workbook (same column schema) or refresh it with `scripts/fetch_panel_100.sh`, then rerun training (see **Run**). The older 500-whānau synthetic path (`data/panel.xlsx`, `python -m housing_tft.simulate`) remains in the repo for experiments but is not what the portal ships today.
 
 ## Technology stack
 
@@ -14,7 +14,7 @@ The project splits work across three runtimes: **Python** fits and evaluates the
 
 | Phase | What runs | Main technologies |
 |---|---|---|
-| Panel data | Read `data/panel.xlsx` or simulate CSV | Python 3.12+, **pandas** + **openpyxl**, **NumPy** |
+| Panel data | Read `data/panel_100.xlsx` (or legacy `data/panel.xlsx`) | Python 3.12+, **pandas** + **openpyxl**, **NumPy** |
 | Training | Fit TFT, early stop, export `web/model/` | **PyTorch**, NumPy, stdlib `json` / `argparse` |
 | Scorecard & baselines | Compare TFT to simpler rules and forests | NumPy, **scikit-learn** (`RandomForestClassifier`) |
 | CLI classify | One-off JSON classification on CPU | PyTorch (`artifacts/tft.pt`) |
@@ -66,13 +66,13 @@ The project splits work across three runtimes: **Python** fits and evaluates the
 4. Subsidised / Assisted Stability
 5. Stable / Market Secure
 
-`stability_tier` is the target. It is not one of the 50 inputs.
+`stability_tier` is the target. It is not a model input. The workbook lists **50** named columns in `spec.py`; **35** are TFT predictors after governance and outcome routing (see **Model**).
 
 ## Split
 
-Seed **42** assigns 300 whānau to the training pool and 200 to the test. Seed **43** holds 60 of the 300 for early stopping, so weights are fit on 240. No whānau appears in more than one group. The seed slider in the dashboard refits that same cut for any integer from 0 to 100.
+On the 100-whānau panel, seed **42** puts **80** whānau in the training pool and **20** on held-out test (80/20). Seed **43** reserves **16** of the 80 for early stopping, so weights are fit on **64**. No whānau appears in more than one group. The seed slider in the dashboard refits that same cut for any integer from 0 to 100 when you run training locally with `--n-train 80`.
 
-The headline window is history January–December 2025 (`time_idx` 37–48) and a forecast through December 2026. The loss emphasises the 3-, 6- and 12-month steps.
+The headline window in the published bundle is history December 2024–November 2025 (`time_idx` 13–24 at origin **November 2025**) and a forecast through November 2026. The loss emphasises the 3-, 6- and 12-month steps.
 
 Known-future lease months count down from the origin. A later renewal is not shown to the model, because that would leak the housing outcome.
 
@@ -81,7 +81,7 @@ Known-future lease months count down from the origin. A later renewal is not sho
 ```bash
 pip install -r requirements.txt
 PYTHONPATH=src python -m unittest tests.test_core
-PYTHONPATH=src python -m housing_tft.train
+PYTHONPATH=src python -m housing_tft.train --panel data/panel_100.xlsx --n-train 80
 PYTHONPATH=src python -m housing_tft.classify web/examples/sample-history.json
 cd web && python3 serve.py
 ```
@@ -92,25 +92,31 @@ Open `http://127.0.0.1:8765`. Node can check that the browser forward pass match
 node tests/parity.mjs
 ```
 
+Refresh `data/panel_100.xlsx` from the published Google Sheet:
+
+```bash
+bash scripts/fetch_panel_100.sh
+```
+
 ## JSON
 
-One month, a list of months, or `{"history":[...]}`. Each month needs the 50 feature names. Include `time_idx` (1 = January 2022 in the current panel) when you have it, so the published calendar and support-place path can be rebuilt. Twelve monthly rows are the encoder length the model was trained on. A shorter history is repeated to fill that length, and the page says so.
+One month, a list of months, or `{"history":[...]}`. Each month should carry the **workbook field names** defined in `src/housing_tft/spec.py` (the same columns as the **Panel** sheet). Include `time_idx` (**1** = December 2023 in the 100-whānau panel) when you have it, so the published calendar and support-place path can be rebuilt. Twelve monthly rows are the encoder length the model was trained on. A shorter history is repeated to fill that length, and the page says so.
 
 ## Model
 
 The network is the Lim, Arık, Loeff and Pfister (2021) Temporal Fusion Transformer, written as ordinary PyTorch modules in `src/housing_tft/model.py` and trained from a random start. Nothing is loaded from a library checkpoint or a pretrained transformer. The same math is copied in `web/tft.js`, so the portal can run the fitted weights without PyTorch.
 
-Each example is one whānau, cut into a 12-month history and a 12-month forecast. Of the 50 schema columns, 48 are inputs. Ethnicity and `major_event_context` are kept for the portal and are not predictors. `stability_tier` is the label only.
+Each example is one whānau, cut into a 12-month history and a 12-month forecast. **35** features are TFT predictors on the tensor path (static, known-future, and observed inputs). Columns with roles **audit** (`ethnicity`) and **context** (`major_event_context`) are for monitoring and the portal, not predictors. **Outcome** columns (arrears, overcrowding, moves, emergency-housing stay, deprivation category) may appear in **history** because they already happened; they are not copied into the future. `stability_tier` is the label only.
 
 | Stream | When the model may see it | Examples |
 |---|---|---|
 | Static | Once, for the whole window | Tenure, age band, local board, NZDep, household type, disability |
-| Observed | Only in the 12 history months | Income, rent burden, arrears, local rents, macro series |
+| Observed | Only in the 12 history months | Income, rent burden, local rents, macro series (plus past outcomes in history) |
 | Known future | History and the 12 forecast months | Calendar, holidays, benefit indexation, planned support places, lease countdown |
 
-Past outcome columns (arrears, overcrowding, moves, emergency-housing stay, deprivation category) are allowed in the history, because they already happened. They are not copied into the future. A lease of 99 stays 99 (no fixed term). Any other lease counts down from the last observed month and does not renew. A renewal would tell the model something about the housing outcome.
+Past outcome columns are allowed in the history, because they already happened. They are not copied into the future. A lease of 99 stays 99 (no fixed term). Any other lease counts down from the last observed month and does not renew. A renewal would tell the model something about the housing outcome.
 
-Numbers are z-scored with the mean and standard deviation of the 240 training whānau. Categories become embedding indices. Index 0 means unknown; the real vocabulary starts at 1.
+Numbers are z-scored with the mean and standard deviation of the **64** training whānau. Categories become embedding indices. Index 0 means unknown; the real vocabulary starts at 1.
 
 ### Forward pass
 
@@ -131,7 +137,7 @@ The gated residual is the paper’s GRN: a linear layer, ELU, dropout, a second 
 
 `0.5 * (current-month loss) + (average over the 12 future months)`
 
-Future months are not equal. Months 3, 6, and 12 have weights 2, 3, and 2. Rare tiers get a larger class weight, the square root of inverse frequency. Early stopping watches macro-F1 at month 6 on the 60 validation whānau, and restores the best weights. The 200 test whānau are never used to fit or to stop.
+Future months are not equal. Months 3, 6, and 12 have weights 2, 3, and 2. Rare tiers get a larger class weight, the square root of inverse frequency. Early stopping watches macro-F1 at month 6 on the **16** validation whānau, and restores the best weights. The **20** test whānau are never used to fit or to stop.
 
 The scorecard next to the TFT is not part of the network. It is a “tier stays the same” rule, plus two linear models on the last month (one of them also sees the 3- and 6-month changes). On this panel most whānau do not change tier in six months, so those baselines are the comparison the page reports.
 

@@ -24,6 +24,7 @@
     </header>
     <div id="report-figures"></div>
     <footer>
+      <p class="fig-note"><strong>Colour key.</strong> Tables: tier swatches match the council palette; green tint = stronger recall/F1 or high support; amber = rare tiers (≤2 cases); peach/red = train–test gap ≥2.5 or ≥5 percentage points. Confusion matrix: green diagonal = correct calls; red off-diagonal = misclassifications. Bar charts: highlighted test counts flag tier mix imbalance.</p>
       <p class="fig-note">Splits are seeded by whānau id (<code>assign_splits</code> in <code>housing_tft.data</code>). Regenerate after retraining with <code>PYTHONPATH=src python -m housing_tft.split_report</code>.</p>
     </footer>
   </main>

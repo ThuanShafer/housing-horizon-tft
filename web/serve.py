@@ -22,6 +22,7 @@ BUNDLE = WEB / "model" / "seeds"
 LOCK = threading.Lock()
 BUSY: dict[str, int | None] = {"seed": None}
 EXPLORE_META: dict | None = None
+INFERENCE: dict | None = None
 
 
 def ready_seeds() -> list[int]:
@@ -76,6 +77,31 @@ def explore_meta() -> dict:
     return EXPLORE_META
 
 
+def inference_bundle():
+    """Lazy-load the published PyTorch checkpoint for offline explain APIs."""
+    global INFERENCE
+    if INFERENCE is not None:
+        return INFERENCE
+    checkpoint = ROOT / "artifacts" / "tft.pt"
+    if not checkpoint.exists():
+        raise FileNotFoundError("artifacts/tft.pt is missing. Train with housing_tft.train first.")
+    import torch
+
+    from housing_tft.data import Scaler
+    from housing_tft.model import TemporalFusionTransformer
+
+    raw = torch.load(checkpoint, map_location="cpu", weights_only=False)
+    model = TemporalFusionTransformer(**raw["config"])
+    model.load_state_dict(raw["state_dict"])
+    model.eval()
+    INFERENCE = {
+        "model": model,
+        "scaler": Scaler.from_json(raw["scaler"]),
+        "calendar": raw.get("calendar"),
+    }
+    return INFERENCE
+
+
 def bundle_ready(seed: int) -> bool:
     if seed == 42 and (WEB / "model" / "model.json").exists():
         return True
@@ -117,10 +143,34 @@ class Handler(SimpleHTTPRequestHandler):
 
     def do_POST(self):
         path = self.path.split("?", 1)[0]
+        length = int(self.headers.get("Content-Length", "0"))
+        if path == "/api/counterfactual":
+            if os.environ.get("VERCEL"):
+                self._send(
+                    {
+                        "error": "Counterfactuals run in the browser. Use the portal forecast view locally for the PyTorch API.",
+                    },
+                    501,
+                )
+                return
+            try:
+                body = json.loads(self.rfile.read(length) or b"{}")
+            except json.JSONDecodeError:
+                self._send({"error": "Body must be JSON."}, 400)
+                return
+            try:
+                bundle = inference_bundle()
+                from housing_tft.explain import counterfactual_report
+
+                self._send(counterfactual_report(bundle["model"], bundle["scaler"], body, bundle.get("calendar")))
+            except FileNotFoundError as exc:
+                self._send({"error": str(exc)}, 503)
+            except Exception as exc:
+                self._send({"error": str(exc)}, 500)
+            return
         if path != "/api/train":
             self.send_error(404)
             return
-        length = int(self.headers.get("Content-Length", "0"))
         try:
             body = json.loads(self.rfile.read(length) or b"{}")
             seed = int(body["seed"])

@@ -6,6 +6,7 @@ import numpy as np
 import torch
 
 from housing_tft.data import INPUT_KEYS, encode_case, parse_payload
+from housing_tft.explain import attention_by_horizon, selection_bundle
 from housing_tft.spec import FEATURES, TIERS, VOCABS, feature_map
 
 
@@ -104,6 +105,19 @@ def describe_case(model, pred: dict, info: dict) -> dict:
             "labels": info["history_labels"] + info["future_labels"],
             "weights": [float(v) for v in attention],
         },
+        "attention_by_horizon": attention_by_horizon(
+            pred["attention"][0], info["history_labels"], info["future_labels"]
+        ),
+        "selection": selection_bundle(
+            model.hist_names,
+            model.static_names,
+            model.future_names,
+            pred["w_hist"][0],
+            pred["w_static"][0],
+            pred["w_future"][0],
+            info["history_labels"],
+            info["future_labels"],
+        ),
         "variables": {
             "history": _top(model.hist_names, hist_mean, 8),
             "static": _top(model.static_names, pred["w_static"][0], 5),

@@ -9,6 +9,13 @@
   --rp-ocean: #1e3d51;
   --rp-shore: #428fbf;
   --rp-leaf: #87aa3e;
+  --rp-warm: #d4a85c;
+  --rp-alert: #ee2e27;
+  --rp-area: #c96a52;
+  --rp-good-bg: color-mix(in srgb, var(--rp-leaf) 18%, #fff);
+  --rp-warn-bg: color-mix(in srgb, var(--rp-warm) 22%, #fff);
+  --rp-flag-bg: color-mix(in srgb, var(--rp-area) 20%, #fff);
+  --rp-flag-high-bg: color-mix(in srgb, var(--rp-alert) 16%, #fff);
   --rp-font: "Times New Roman", Times, Georgia, serif;
 
   max-width: 52rem;
@@ -134,6 +141,48 @@ figure.report-fig {
 }
 .report-page .report-table tbody tr:nth-child(odd) td {
   background: #fff;
+}
+.report-page .report-table td.rp-num {
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+}
+.report-page .report-table td.rp-tier-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  text-align: left;
+  font-weight: 600;
+}
+.report-page .rp-tier-swatch {
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-radius: 3px;
+  flex-shrink: 0;
+}
+.report-page .report-table td.rp-good {
+  color: #4d6f1a;
+  background: var(--rp-good-bg);
+}
+.report-page .report-table td.rp-warn {
+  color: #9a4a12;
+  background: var(--rp-warn-bg);
+}
+.report-page .report-table td.rp-zero {
+  color: #64748b;
+  font-weight: 500;
+}
+.report-page .report-table td.rp-muted-val {
+  color: var(--rp-muted);
+  font-weight: 500;
+}
+.report-page .report-table td.rp-flag--mid {
+  color: var(--rp-area);
+  background: var(--rp-flag-bg);
+}
+.report-page .report-table td.rp-flag--high {
+  color: #b42318;
+  background: var(--rp-flag-high-bg);
 }
 .report-grid-2 {
   display: grid;

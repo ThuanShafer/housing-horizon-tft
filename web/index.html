@@ -32,13 +32,16 @@
     </header>
     <nav class="jump" aria-label="Sections">
       <div class="jump-tabs">
-        <a href="#cohort">1 Whānau</a>
-        <a href="#call">2 The call</a>
-        <a href="#score">3 Score</a>
-        <a href="#dictionary">4 Inputs</a>
+        <a href="#cohort">Whānau Sample</a>
+        <a href="#call">The call</a>
+        <a href="#score">Whānau Score</a>
+        <a href="#drivers">Explainability</a>
+        <a href="#dictionary">Variable Dictionary</a>
       </div>
-      <a class="tft-explore" href="explore">Explore more about this TFT</a>
-      <a class="tft-explore" href="report">Report figures</a>
+      <div class="jump-actions">
+        <a class="tft-explore" href="explore">Explore more about this TFT</a>
+        <a class="tft-explore" href="report">Report figures</a>
+      </div>
     </nav>
   </div>
   <div class="site-sticky-spacer" aria-hidden="true"></div>
@@ -83,13 +86,20 @@
       <div id="cohort-body"></div>
       <details class="own-file">
         <summary>Upload a different history</summary>
-        <p class="note">Excel, CSV, or JSON. One row is one month.</p>
-        <label class="drop" id="drop">
-          <input id="file" type="file" accept=".json,.csv,.xlsx,application/json,text/csv">
-          <span>Drop a file, or choose one</span>
-        </label>
+        <p class="note">Excel, CSV, or JSON. One row is one month. Or generate a random synthetic whānau.</p>
+        <div class="upload-row">
+          <label class="drop" id="drop">
+            <input id="file" type="file" accept=".json,.csv,.xlsx,application/json,text/csv">
+            <span>Drop a file, or choose one</span>
+          </label>
+          <button type="button" id="random-family" class="random-family">Generate random family</button>
+        </div>
         <label class="file-label" for="json">Pasted table</label>
-        <textarea id="json" spellcheck="false"></textarea>
+        <div class="json-editor">
+          <textarea id="json" spellcheck="false" aria-describedby="json-view-hint"></textarea>
+          <button type="button" id="view-json" class="view-json quiet">View json</button>
+        </div>
+        <p id="json-view-hint" class="visually-hidden">Open a tree view of the pasted JSON.</p>
         <div class="actions">
           <button type="button" id="run">Forecast</button>
           <button type="button" id="download-year" class="quiet">Download JSON</button>
@@ -101,6 +111,7 @@
     <div class="col">
       <section id="drivers" class="sheet">
         <h2>What was weighed</h2>
+        <p class="note">Variable selection over history months, domain shares, and (for the active case) bounded what-ifs in the call panel.</p>
         <div id="drivers-body"></div>
       </section>
 
@@ -144,6 +155,11 @@
         <p id="score-lead" class="score-lead">Loading…</p>
         <div id="score-stats" class="score-panel"></div>
         <div id="score-viz" class="score-panel"></div>
+        <section id="score-explain" class="score-panel score-explain-panel" aria-labelledby="score-explain-title">
+          <h3 id="score-explain-title">Global explainability (held-out test cohort)</h3>
+          <p class="note">Population averages from variable selection and attention at the six-month query — not SHAP, and not causal.</p>
+          <div id="score-explain-body"></div>
+        </section>
         <div class="score-tables-col">
           <div id="score-recall" class="score-panel"></div>
           <div class="score-panel score-matrix-panel">
@@ -156,6 +172,14 @@
       </div>
     </section>
   </div>
+  <dialog id="json-viewer" class="json-viewer" aria-labelledby="json-viewer-title">
+    <header class="json-viewer-head">
+      <h3 id="json-viewer-title">JSON inspector</h3>
+      <button type="button" id="json-viewer-close" class="quiet">Close</button>
+    </header>
+    <p id="json-viewer-note" class="note"></p>
+    <div id="json-viewer-tree" class="json-tree" tabindex="0"></div>
+  </dialog>
   <footer>
     <p>The transformer follows Lim, Arık, Loeff and Pfister (2021): variable selection, an LSTM encoder–decoder, and attention. The head is five classes. This page does not decide who is homeless or who should receive support.</p>
   </footer>

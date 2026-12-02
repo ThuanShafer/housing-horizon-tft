@@ -809,18 +809,308 @@ function topWeights(model, nameList, values, limit) {
     });
 }
 
-export function classify(model, payload) {
-  let history;
-  let future = null;
-  if (Array.isArray(payload)) history = payload;
-  else if (payload && Array.isArray(payload.history)) {
-    history = payload.history;
-    future = payload.future_known || null;
-  } else if (payload && typeof payload === "object") history = [payload];
-  else throw new Error("JSON must be one month, a list of months, or an object with a history list");
-  if (!history.length) throw new Error("history is empty");
-  const { inputs, info } = encodeCase(model, history, future);
-  const pred = forward(model, inputs);
+function domainRollup(model, nameList, values) {
+  const totals = {};
+  const row = values instanceof Float32Array || Array.isArray(values) ? values : values;
+  nameList.forEach((name, index) => {
+    const domain = model.byName[name].domain;
+    totals[domain] = (totals[domain] || 0) + Number(row[index] || 0);
+  });
+  const denom = Object.values(totals).reduce((a, b) => a + b, 0) || 1;
+  return Object.entries(totals)
+    .map(([domain, total]) => ({ domain, share: total / denom }))
+    .sort((a, b) => b.share - a.share);
+}
+
+function matrixRows(model, nameList, matrix, limit) {
+  const time = matrix.length;
+  const names = nameList.map((name) => model.byName[name].name);
+  const means = nameList.map((_, fi) => {
+    let sum = 0;
+    for (let t = 0; t < time; t++) sum += matrix[t][fi];
+    return sum / time;
+  });
+  return {
+    month_labels: matrix.map((_, t) => t),
+    feature_names: names,
+    weights: matrix,
+    top_features: topWeights(model, nameList, means, limit),
+    domains: domainRollup(model, nameList, means),
+  };
+}
+
+function unpackWeightMatrix(tensor) {
+  const [time, n] = [tensor.shape[1], tensor.shape[2]];
+  const rows = [];
+  for (let t = 0; t < time; t++) {
+    const row = [];
+    for (let i = 0; i < n; i++) row.push(tensor.data[t * n + i]);
+    rows.push(row);
+  }
+  return rows;
+}
+
+function attentionByHorizon(pred, historyLabels, futureLabels) {
+  const labels = historyLabels.concat(futureLabels);
+  const width = pred.attention.shape[2];
+  const out = {};
+  [[3, 2], [6, 5], [12, 11]].forEach(([months, index]) => {
+    out[String(months)] = {
+      horizon_months: months,
+      labels,
+      weights: Array.from(pred.attention.data.subarray(index * width, (index + 1) * width)),
+    };
+  });
+  return out;
+}
+
+function selectionBundle(model, pred, info) {
+  const histNames = model.doc.hist_names;
+  const futNames = model.doc.future_names;
+  const wHist = unpackWeightMatrix(pred.wHist);
+  const wFut = unpackWeightMatrix(pred.wFuture);
+  const wStatic = Array.from(pred.wStatic.data);
+  const histBlock = matrixRows(model, histNames, wHist, 10);
+  histBlock.month_labels = info.history_labels.slice();
+  const futMeans = futNames.map((_, fi) => {
+    let sum = 0;
+    for (let t = 0; t < 12; t++) sum += wFut[t][fi];
+    return sum / 12;
+  });
+  return {
+    history: histBlock,
+    static: {
+      feature_names: model.doc.static_names.map((name) => model.byName[name].name),
+      weights: wStatic,
+      top_features: topWeights(model, model.doc.static_names, wStatic, 8),
+      domains: domainRollup(model, model.doc.static_names, wStatic),
+    },
+    future: {
+      month_labels: info.future_labels.slice(),
+      feature_names: futNames.map((name) => model.byName[name].name),
+      weights: wFut,
+      at_horizon: {
+        3: topWeights(model, futNames, wFut[2], 8),
+        6: topWeights(model, futNames, wFut[5], 8),
+        12: topWeights(model, futNames, wFut[11], 8),
+      },
+      domains: domainRollup(model, futNames, futMeans),
+    },
+  };
+}
+
+const ROUND4 = new Set([
+  "housing_cost_burden",
+  "essential_spend_share",
+  "gambling_spend_share",
+  "local_affordability_index",
+]);
+const INTEGERISH = new Set([
+  "moves_12m",
+  "emergency_housing_stay",
+  "disaster_displaced",
+  "sole_parent",
+  "dependants_count",
+  "household_size_start",
+  "household_size_change",
+  "justice_event",
+  "substance_service_contact",
+  "school_holiday",
+  "public_holidays",
+  "benefit_indexation",
+  "pandemic_restriction_level",
+  "nzdep_decile",
+  "disability",
+  "prior_justice_history",
+  "month_of_year",
+  "quarter",
+  "lease_months_remaining",
+]);
+
+function pickVocab(model, name) {
+  const vocab = model.doc.vocabs[name];
+  if (!vocab || !vocab.length) return "";
+  return vocab[Math.floor(Math.random() * vocab.length)];
+}
+
+function sampleNumeric(model, name, spread = 0.55) {
+  const mu = model.mean[name] ?? 0;
+  const sigma = model.std[name] || 1;
+  return mu + sigma * spread * (Math.random() * 2 - 1);
+}
+
+function finishNumeric(name, value) {
+  let n = Number(value);
+  if (!Number.isFinite(n)) return value;
+  if (INTEGERISH.has(name)) {
+    if (name === "lease_months_remaining") return Math.min(99, Math.max(0, Math.round(n)));
+    return Math.round(n);
+  }
+  if (ROUND4.has(name)) return Math.round(n * 10000) / 10000;
+  if (name.includes("rate") || name.includes("price") || name.includes("inflation")) return Math.round(n * 10000) / 10000;
+  return Math.round(n * 100) / 100;
+}
+
+function sampleFeature(model, feature, prev = null) {
+  if (feature.kind === "categorical") return pickVocab(model, feature.name);
+  if (prev !== null && feature.role !== "static") {
+    const mu = model.mean[feature.name] ?? prev;
+    const sigma = model.std[feature.name] || 1;
+    const drift = prev + (mu - prev) * 0.08 + sigma * 0.22 * (Math.random() * 2 - 1);
+    return finishNumeric(feature.name, drift);
+  }
+  return finishNumeric(feature.name, sampleNumeric(model, feature.name));
+}
+
+/** Twelve months of synthetic panel features for the upload form. */
+export function randomFamilyHistory(model, originTimeIdx = 24) {
+  if (!model?.doc?.features?.length) throw new Error("Model features are not loaded.");
+  const origin = Number(originTimeIdx);
+  if (!Number.isFinite(origin) || origin < 11) {
+    throw new Error("Cannot build a 12-month window for this model.");
+  }
+  const id = `W${String(Math.floor(1000 + Math.random() * 8999))}`;
+  const staticVals = {};
+  for (const feature of model.doc.features) {
+    if (feature.role === "static" || feature.role === "audit") {
+      staticVals[feature.name] = sampleFeature(model, feature);
+    }
+  }
+  let lease = finishNumeric("lease_months_remaining", sampleNumeric(model, "lease_months_remaining", 1.3));
+  const sharedMacro = {
+    ocr_rate: sampleNumeric(model, "ocr_rate", 0.12),
+    cpi_inflation_annual: sampleNumeric(model, "cpi_inflation_annual", 0.12),
+    unemployment_rate: sampleNumeric(model, "unemployment_rate", 0.12),
+    petrol_price: sampleNumeric(model, "petrol_price", 0.12),
+    pandemic_restriction_level: finishNumeric("pandemic_restriction_level", sampleNumeric(model, "pandemic_restriction_level", 0.4)),
+    natural_disaster_severity: sampleNumeric(model, "natural_disaster_severity", 0.8),
+    major_event_context: pickVocab(model, "major_event_context"),
+    planned_support_places: sampleNumeric(model, "planned_support_places", 0.08),
+  };
+  const trails = {};
+  const history = [];
+  for (let index = 0; index < 12; index += 1) {
+    const timeIdx = origin - 11 + index;
+    const macro = model.doc.national?.[timeIdx];
+    const row = {
+      whanau_id: id,
+      time_idx: timeIdx,
+      month: macro?.month ?? labelOf(model, timeIdx),
+      ...staticVals,
+    };
+    row.lease_months_remaining = lease;
+    if (lease < 99) lease = Math.max(0, lease - 1);
+    const knownKeys = ["month_of_year", "quarter", "school_holiday", "public_holidays", "benefit_indexation", "planned_support_places"];
+    knownKeys.forEach((key) => {
+      if (macro?.[key] !== undefined && macro[key] !== null) row[key] = macro[key];
+      else if (key === "planned_support_places") row[key] = finishNumeric(key, sharedMacro.planned_support_places);
+      else row[key] = sampleFeature(model, model.byName[key], trails[key]);
+    });
+    ["ocr_rate", "cpi_inflation_annual", "unemployment_rate", "petrol_price", "pandemic_restriction_level", "natural_disaster_severity"].forEach((key) => {
+      row[key] = finishNumeric(key, sharedMacro[key]);
+    });
+    if ([25, 26, 27].includes(timeIdx)) {
+      const disaster = { 25: 0.92, 26: 0.45, 27: 0.15 }[timeIdx];
+      const event = { 25: "national", 26: "regional", 27: "local" }[timeIdx];
+      row.natural_disaster_severity = disaster;
+      row.major_event_context = event;
+    } else {
+      row.major_event_context = sharedMacro.major_event_context;
+    }
+    for (const feature of model.doc.features) {
+      if (["static", "audit", "known", "context"].includes(feature.role)) continue;
+      if (feature.name in row) continue;
+      row[feature.name] = sampleFeature(model, feature, trails[feature.name]);
+      trails[feature.name] = row[feature.name];
+    }
+    history.push(row);
+  }
+  return { history };
+}
+
+export function payloadHistory(payload) {
+  if (Array.isArray(payload)) return payload;
+  if (payload && Array.isArray(payload.history)) return payload.history;
+  if (payload && typeof payload === "object") return [payload];
+  throw new Error("JSON must be one month, a list of months, or an object with a history list");
+}
+
+function packHorizon(probs, tiers) {
+  const packed = pack(probs, tiers);
+  return {
+    class_index: packed.class_index,
+    tier_id: packed.tier_id,
+    name: packed.name,
+    short: packed.short,
+    probability: packed.probability,
+    margin: packed.margin,
+    probabilities: packed.probabilities.map((row) => ({
+      tier_id: row.tier_id,
+      short: row.short,
+      probability: row.probability,
+    })),
+  };
+}
+
+const COUNTERFACTUAL_SCENARIOS = [
+  {
+    id: "support_plus_one",
+    label: "One more planned support place",
+    note: "Raises planned support places from the last month; the known-future calendar keeps that level.",
+    apply(rows) {
+      const h = rows.map((row) => ({ ...row }));
+      const last = h[h.length - 1];
+      last.planned_support_places = Math.min(20, Number(last.planned_support_places || 0) + 1);
+      return h;
+    },
+  },
+  {
+    id: "burden_down_15pct",
+    label: "Housing cost burden −15%",
+    note: "Scales housing_cost_burden on the latest month down by 15%, floored at zero.",
+    apply(rows) {
+      const h = rows.map((row) => ({ ...row }));
+      const last = h[h.length - 1];
+      last.housing_cost_burden = Math.max(0, Number(last.housing_cost_burden || 0) * 0.85);
+      return h;
+    },
+  },
+  {
+    id: "income_up_10pct",
+    label: "Weekly income +10%",
+    note: "Raises weekly_income on the latest month by 10%.",
+    apply(rows) {
+      const h = rows.map((row) => ({ ...row }));
+      const last = h[h.length - 1];
+      last.weekly_income = Number(last.weekly_income || 0) * 1.1;
+      return h;
+    },
+  },
+  {
+    id: "clear_arrears",
+    label: "Clear rent arrears",
+    note: "Sets rent_arrears to zero on every month in the uploaded history.",
+    apply(rows) {
+      const h = rows.map((row) => ({ ...row }));
+      h.forEach((row) => { row.rent_arrears = 0; });
+      return h;
+    },
+  },
+  {
+    id: "lease_plus_six",
+    label: "Lease six months longer",
+    note: "Adds six months to lease_months_remaining on the latest month when it is not open-ended (99).",
+    apply(rows) {
+      const h = rows.map((row) => ({ ...row }));
+      const last = h[h.length - 1];
+      const lease = Number(last.lease_months_remaining || 0);
+      if (lease < 99) last.lease_months_remaining = lease + 6;
+      return h;
+    },
+  },
+];
+
+function describePrediction(model, pred, info) {
   const tiers = model.doc.tiers;
   const now = pack(softmaxRow(pred.now.data, 0, 5), tiers);
   const path = [];
@@ -857,6 +1147,8 @@ export function classify(model, payload) {
     forecasts: { 3: path[2], 6: path[5], 12: path[11] },
     path,
     attention: { horizon_months: 6, labels: info.history_labels.concat(info.future_labels), weights: attention },
+    attention_by_horizon: attentionByHorizon(pred, info.history_labels, info.future_labels),
+    selection: selectionBundle(model, pred, info),
     variables: {
       history: topWeights(model, histNames, histMean, 8),
       static: topWeights(model, model.doc.static_names, Array.from(pred.wStatic.data), 5),
@@ -870,6 +1162,62 @@ export function classify(model, payload) {
     notes,
     disclaimer: "Synthetic-panel research prototype. This is not a determination of homelessness, eligibility, or who should receive support.",
   };
+}
+
+export function counterfactuals(model, payload) {
+  let future = null;
+  if (payload && Array.isArray(payload.history)) future = payload.future_known || null;
+  const history = payloadHistory(payload);
+  if (!history.length) throw new Error("history is empty");
+  const { inputs } = encodeCase(model, history, future);
+  const baselinePred = forward(model, inputs);
+  const tiers = model.doc.tiers;
+  const baselineProbs = softmaxRow(baselinePred.future.data, 5 * 5, 5);
+  const baseline = packHorizon(baselineProbs, tiers);
+  const scenarios = COUNTERFACTUAL_SCENARIOS.map((spec) => {
+    const modified = spec.apply(history);
+    const { inputs: modInputs } = encodeCase(model, modified, future);
+    const pred = forward(model, modInputs);
+    const probs = softmaxRow(pred.future.data, 5 * 5, 5);
+    const packed = packHorizon(probs, tiers);
+    return {
+      id: spec.id,
+      label: spec.label,
+      note: spec.note,
+      tier_id: packed.tier_id,
+      short: packed.short,
+      probability: packed.probability,
+      tier_changed: packed.tier_id !== baseline.tier_id,
+      delta_top_probability: packed.probability - baseline.probability,
+      delta_probabilities: packed.probabilities.map((row, index) => ({
+        tier_id: row.tier_id,
+        short: row.short,
+        delta: row.probability - baseline.probabilities[index].probability,
+      })),
+    };
+  });
+  return {
+    horizon_months: 6,
+    baseline,
+    scenarios,
+    disclaimer:
+      "Local what-if on the fitted model only. Scenarios change allowed inputs within plausible bounds; they are not advice on eligibility or service delivery.",
+  };
+}
+
+export function classify(model, payload) {
+  let history;
+  let future = null;
+  if (Array.isArray(payload)) history = payload;
+  else if (payload && Array.isArray(payload.history)) {
+    history = payload.history;
+    future = payload.future_known || null;
+  } else if (payload && typeof payload === "object") history = [payload];
+  else throw new Error("JSON must be one month, a list of months, or an object with a history list");
+  if (!history.length) throw new Error("history is empty");
+  const { inputs, info } = encodeCase(model, history, future);
+  const pred = forward(model, inputs);
+  return describePrediction(model, pred, info);
 }
 
 export function fromEncoded(model, encoded) {

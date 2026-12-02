@@ -387,113 +387,101 @@
       }
     ]
   },
-  "best_val_macro_f1_h6": 0.5282167334798913,
-  "epochs_ran": 13,
+  "best_val_macro_f1_h6": 0.49551414768806074,
+  "epochs_ran": 11,
   "history": [
     {
       "epoch": 1,
-      "train_loss": 0.502988338470459,
-      "val_loss": 0.5872611265916091,
-      "val_macro_f1_h6": 0.23875821652015522
+      "train_loss": 0.5943965843090644,
+      "val_loss": 0.6969151863685021,
+      "val_macro_f1_h6": 0.09816622378910259
     },
     {
       "epoch": 2,
-      "train_loss": 0.20518431984461272,
-      "val_loss": 0.34443711088253903,
-      "val_macro_f1_h6": 0.4352758352758353
+      "train_loss": 0.2835301963182596,
+      "val_loss": 0.5830584672781137,
+      "val_macro_f1_h6": 0.3605292652552926
     },
     {
       "epoch": 3,
-      "train_loss": 0.14284159873540586,
-      "val_loss": 0.3903018794953823,
-      "val_macro_f1_h6": 0.46750070685575673
+      "train_loss": 0.1870328302566822,
+      "val_loss": 0.4759998470544815,
+      "val_macro_f1_h6": 0.4283819325328759
     },
     {
       "epoch": 4,
-      "train_loss": 0.11845931353477332,
-      "val_loss": 0.2371599952188822,
-      "val_macro_f1_h6": 0.5079141471194099
+      "train_loss": 0.15602668890586266,
+      "val_loss": 0.5040817180505166,
+      "val_macro_f1_h6": 0.43688244175601554
     },
     {
       "epoch": 5,
-      "train_loss": 0.0970260753081395,
-      "val_loss": 0.24589171518500036,
-      "val_macro_f1_h6": 0.5138461538461538
+      "train_loss": 0.1275864472756019,
+      "val_loss": 0.419903610761349,
+      "val_macro_f1_h6": 0.44749206349206344
     },
     {
       "epoch": 6,
-      "train_loss": 0.08990608843473288,
-      "val_loss": 0.17054254060181287,
-      "val_macro_f1_h6": 0.5162452894826995
+      "train_loss": 0.11363796660533318,
+      "val_loss": 0.35882365703582764,
+      "val_macro_f1_h6": 0.49551414768806074
     },
     {
       "epoch": 7,
-      "train_loss": 0.07795767199534637,
-      "val_loss": 0.18430496659129858,
-      "val_macro_f1_h6": 0.5282167334798913
+      "train_loss": 0.09995406178327707,
+      "val_loss": 0.3586330929627785,
+      "val_macro_f1_h6": 0.4948125143777318
     },
     {
       "epoch": 8,
-      "train_loss": 0.06687352949610123,
-      "val_loss": 0.1616544143225138,
-      "val_macro_f1_h6": 0.5259758272240935
+      "train_loss": 0.09305230929301335,
+      "val_loss": 0.4186278936954645,
+      "val_macro_f1_h6": 0.47805642633228834
     },
     {
       "epoch": 9,
-      "train_loss": 0.06002406202829801,
-      "val_loss": 0.1465015675012882,
-      "val_macro_f1_h6": 0.5218671638912107
+      "train_loss": 0.08629908412694931,
+      "val_loss": 0.3763830100114529,
+      "val_macro_f1_h6": 0.48651254666287225
     },
     {
       "epoch": 10,
-      "train_loss": 0.05196507103168047,
-      "val_loss": 0.1622571893609487,
-      "val_macro_f1_h6": 0.5195988829652196
+      "train_loss": 0.08206177216309768,
+      "val_loss": 0.3421503104842626,
+      "val_macro_f1_h6": 0.48508890465412213
     },
     {
       "epoch": 11,
-      "train_loss": 0.0539895617044889,
-      "val_loss": 0.15730908484413073,
-      "val_macro_f1_h6": 0.505323868677906
-    },
-    {
-      "epoch": 12,
-      "train_loss": 0.046918473564661466,
-      "val_loss": 0.16147339387008777,
-      "val_macro_f1_h6": 0.5032098765432099
-    },
-    {
-      "epoch": 13,
-      "train_loss": 0.042217893669238456,
-      "val_loss": 0.18343609141615722,
-      "val_macro_f1_h6": 0.5132517935589899
+      "train_loss": 0.07746144326833579,
+      "val_loss": 0.37154173163267284,
+      "val_macro_f1_h6": 0.4701862176205105
     }
   ],
   "test_origin": {
     "now": {
       "n": 20,
-      "accuracy": 0.8,
-      "macro_f1": 0.5214285714285715,
+      "accuracy": 0.75,
+      "macro_f1": 0.49696969696969706,
       "precision": [
         0.0,
         0.0,
+        0.9,
         1.0,
-        1.0,
-        0.6
+        0.5555555555555556
       ],
       "recall": [
         0.0,
         0.0,
         0.75,
         1.0,
-        1.0
+        0.8333333333333334
       ],
       "f1": [
         0.0,
         0.0,
-        0.8571428571428571,
+        0.8181818181818182,
         1.0,
-        0.7499999999999999
+        0.6666666666666667
       ],
       "support": [
         0,
@@ -534,9 +522,9 @@
         [
           0,
           0,
+          1,
           0,
-          0,
-          6
+          5
         ]
       ],
       "labels": [
@@ -549,28 +537,28 @@
     },
     "h3": {
       "n": 20,
-      "accuracy": 0.85,
-      "macro_f1": 0.5298461538461539,
+      "accuracy": 0.9,
+      "macro_f1": 0.5512820512820513,
       "precision": [
         0.0,
         0.0,
-        0.9166666666666666,
+        0.9230769230769231,
         1.0,
-        0.7142857142857143
+        0.8333333333333334
       ],
       "recall": [
         0.0,
         0.0,
-        0.8461538461538461,
+        0.9230769230769231,
         1.0,
         0.8333333333333334
       ],
       "f1": [
         0.0,
         0.0,
-        0.8799999999999999,
+        0.9230769230769231,
         1.0,
-        0.7692307692307692
+        0.8333333333333334
       ],
       "support": [
         0,
@@ -597,9 +585,9 @@
         [
           0,
           0,
-          11,
+          12,
           0,
-          2
+          1
         ],
         [
           0,
@@ -626,28 +614,28 @@
     },
     "h6": {
       "n": 20,
-      "accuracy": 0.8,
-      "macro_f1": 0.5025641025641026,
+      "accuracy": 0.85,
+      "macro_f1": 0.5232323232323232,
       "precision": [
         0.0,
         0.0,
-        0.8461538461538461,
+        0.8571428571428571,
         1.0,
-        0.6666666666666666
+        0.8
       ],
       "recall": [
         0.0,
         0.0,
-        0.8461538461538461,
+        0.9230769230769231,
         1.0,
         0.6666666666666666
       ],
       "f1": [
         0.0,
         0.0,
-        0.8461538461538461,
+        0.888888888888889,
         1.0,
-        0.6666666666666666
+        0.7272727272727272
       ],
       "support": [
         0,
@@ -674,9 +662,9 @@
         [
           0,
           0,
-          11,
+          12,
           0,
-          2
+          1
         ],
         [
           0,
@@ -703,12 +691,12 @@
     },
     "h12": {
       "n": 20,
-      "accuracy": 1.0,
-      "macro_f1": 0.6,
+      "accuracy": 0.95,
+      "macro_f1": 0.5649769585253457,
       "precision": [
         0.0,
         0.0,
-        1.0,
+        0.9375,
         1.0,
         1.0
       ],
@@ -717,14 +705,14 @@
         0.0,
         1.0,
         1.0,
-        1.0
+        0.75
       ],
       "f1": [
         0.0,
         0.0,
+        0.967741935483871,
         1.0,
-        1.0,
-        1.0
+        0.8571428571428571
       ],
       "support": [
         0,
@@ -765,9 +753,9 @@
         [
           0,
           0,
+          1,
           0,
-          0,
-          4
+          3
         ]
       ],
       "labels": [
@@ -780,9 +768,9 @@
     }
   },
   "test_all_windows_macro_f1": {
-    "h3": 0.5309226845543794,
-    "h6": 0.496628387689481,
-    "h12": 0.5202020202020201
+    "h3": 0.4810344154068519,
+    "h6": 0.4660596293311845,
+    "h12": 0.4723631508678238
   },
   "baselines_h6": {
     "majority": {
@@ -1098,28 +1086,28 @@
     "note": "Gambling share set to 0, justice event set to 0, and prior justice history set to no at evaluation. The model was not retrained.",
     "full": {
       "n": 20,
-      "accuracy": 0.8,
-      "macro_f1": 0.5025641025641026,
+      "accuracy": 0.85,
+      "macro_f1": 0.5232323232323232,
       "precision": [
         0.0,
         0.0,
-        0.8461538461538461,
+        0.8571428571428571,
         1.0,
-        0.6666666666666666
+        0.8
       ],
       "recall": [
         0.0,
         0.0,
-        0.8461538461538461,
+        0.9230769230769231,
         1.0,
         0.6666666666666666
       ],
       "f1": [
         0.0,
         0.0,
-        0.8461538461538461,
+        0.888888888888889,
         1.0,
-        0.6666666666666666
+        0.7272727272727272
       ],
       "support": [
         0,
@@ -1146,9 +1134,9 @@
         [
           0,
           0,
-          11,
+          12,
           0,
-          2
+          1
         ],
         [
           0,
@@ -1175,28 +1163,28 @@
     },
     "without_gambling_and_justice": {
       "n": 20,
-      "accuracy": 0.8,
-      "macro_f1": 0.5025641025641026,
+      "accuracy": 0.85,
+      "macro_f1": 0.5232323232323232,
       "precision": [
         0.0,
         0.0,
-        0.8461538461538461,
+        0.8571428571428571,
         1.0,
-        0.6666666666666666
+        0.8
       ],
       "recall": [
         0.0,
         0.0,
-        0.8461538461538461,
+        0.9230769230769231,
         1.0,
         0.6666666666666666
       ],
       "f1": [
         0.0,
         0.0,
-        0.8461538461538461,
+        0.888888888888889,
         1.0,
-        0.6666666666666666
+        0.7272727272727272
       ],
       "support": [
         0,
@@ -1223,9 +1211,9 @@
         [
           0,
           0,
-          11,
+          12,
           0,
-          2
+          1
         ],
         [
           0,
@@ -1355,12 +1343,12 @@
     {
       "ethnicity": "M\u0101ori;Pacific",
       "n": 1,
-      "macro_f1": 0.0,
-      "accuracy": 0.0,
+      "macro_f1": 0.2,
+      "accuracy": 1.0,
       "recall": [
         0.0,
         0.0,
-        0.0,
+        1.0,
         0.0,
         0.0
       ],
@@ -1400,77 +1388,77 @@
         "domain": "Housing",
         "role": "static",
         "sensitive": false,
-        "weight": 0.2070433795452118
-      },
-      {
-        "name": "local_board",
-        "domain": "Area",
-        "role": "static",
-        "sensitive": false,
-        "weight": 0.15416079759597778
+        "weight": 0.23419924080371857
       },
       {
         "name": "nzdep_decile",
         "domain": "Area",
         "role": "static",
         "sensitive": false,
-        "weight": 0.15091024339199066
-      },
-      {
-        "name": "disability",
-        "domain": "Health",
-        "role": "static",
-        "sensitive": false,
-        "weight": 0.13003210723400116
+        "weight": 0.15875017642974854
       },
       {
         "name": "household_size_start",
         "domain": "Household",
         "role": "static",
         "sensitive": false,
-        "weight": 0.07948896288871765
+        "weight": 0.13579903542995453
+      },
+      {
+        "name": "disability",
+        "domain": "Health",
+        "role": "static",
+        "sensitive": false,
+        "weight": 0.13483759760856628
       },
       {
         "name": "dependants_count",
         "domain": "Household",
         "role": "static",
         "sensitive": false,
-        "weight": 0.05741472914814949
+        "weight": 0.10222166776657104
       },
       {
-        "name": "residency_status",
-        "domain": "Demographic",
+        "name": "local_board",
+        "domain": "Area",
         "role": "static",
         "sensitive": false,
-        "weight": 0.054997365921735764
+        "weight": 0.057419635355472565
       },
       {
         "name": "whanau_type",
         "domain": "Household",
         "role": "static",
         "sensitive": false,
-        "weight": 0.05379914119839668
+        "weight": 0.05717217177152634
       },
       {
-        "name": "age_band",
+        "name": "residency_status",
         "domain": "Demographic",
         "role": "static",
         "sensitive": false,
-        "weight": 0.05238204076886177
-      },
-      {
-        "name": "prior_justice_history",
-        "domain": "Justice",
-        "role": "static",
-        "sensitive": true,
-        "weight": 0.03369976207613945
+        "weight": 0.03995589539408684
       },
       {
         "name": "sole_parent",
         "domain": "Household",
         "role": "static",
         "sensitive": false,
-        "weight": 0.02607150934636593
+        "weight": 0.029709313064813614
+      },
+      {
+        "name": "age_band",
+        "domain": "Demographic",
+        "role": "static",
+        "sensitive": false,
+        "weight": 0.02719147875905037
+      },
+      {
+        "name": "prior_justice_history",
+        "domain": "Justice",
+        "role": "static",
+        "sensitive": true,
+        "weight": 0.022743815556168556
       }
     ],
     "history": [
@@ -1479,259 +1467,259 @@
         "domain": "Housing",
         "role": "observed",
         "sensitive": false,
-        "weight": 0.5160642266273499
+        "weight": 0.4808245301246643
       },
       {
         "name": "planned_support_places",
         "domain": "Service / Policy",
         "role": "known",
         "sensitive": false,
-        "weight": 0.03693665191531181
-      },
-      {
-        "name": "cpi_inflation_annual",
-        "domain": "Macro & Events",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.03271843492984772
-      },
-      {
-        "name": "debt_balance",
-        "domain": "Socio-economic",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.030458800494670868
+        "weight": 0.05658945068717003
       },
       {
         "name": "natural_disaster_severity",
         "domain": "Macro & Events",
         "role": "observed",
         "sensitive": false,
-        "weight": 0.028606336563825607
+        "weight": 0.02958231419324875
       },
       {
         "name": "emergency_accommodation_type",
         "domain": "Service / Policy",
         "role": "observed",
         "sensitive": false,
-        "weight": 0.026340782642364502
+        "weight": 0.02827790193259716
       },
       {
         "name": "school_holiday",
         "domain": "Temporal",
         "role": "known",
         "sensitive": false,
-        "weight": 0.023295613005757332
-      },
-      {
-        "name": "local_median_rent",
-        "domain": "Area",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.02280491404235363
-      },
-      {
-        "name": "public_holidays",
-        "domain": "Temporal",
-        "role": "known",
-        "sensitive": false,
-        "weight": 0.021118130534887314
+        "weight": 0.028025947511196136
       },
       {
         "name": "emergency_housing_stay",
         "domain": "Housing",
         "role": "outcome",
         "sensitive": false,
-        "weight": 0.019835177809000015
-      },
-      {
-        "name": "hourly_wage",
-        "domain": "Socio-economic",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.015450713224709034
-      },
-      {
-        "name": "local_price_to_income",
-        "domain": "Area",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.015332323499023914
-      },
-      {
-        "name": "local_homelessness_rate",
-        "domain": "Area",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.015044421888887882
+        "weight": 0.025955287739634514
       },
       {
         "name": "moves_12m",
         "domain": "Housing",
         "role": "outcome",
         "sensitive": false,
-        "weight": 0.013731749728322029
+        "weight": 0.02445850521326065
+      },
+      {
+        "name": "debt_balance",
+        "domain": "Socio-economic",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.021834256127476692
+      },
+      {
+        "name": "hourly_wage",
+        "domain": "Socio-economic",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.01964621990919113
       },
       {
         "name": "main_benefit",
         "domain": "Socio-economic",
         "role": "observed",
         "sensitive": false,
-        "weight": 0.013127202168107033
-      },
-      {
-        "name": "substance_service_contact",
-        "domain": "Health",
-        "role": "observed",
-        "sensitive": true,
-        "weight": 0.012320769019424915
-      },
-      {
-        "name": "deprivation_category",
-        "domain": "Housing",
-        "role": "outcome",
-        "sensitive": false,
-        "weight": 0.011393853463232517
-      },
-      {
-        "name": "lease_months_remaining",
-        "domain": "Housing",
-        "role": "known",
-        "sensitive": false,
-        "weight": 0.010655488818883896
-      },
-      {
-        "name": "local_affordability_index",
-        "domain": "Area",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.010263956151902676
-      },
-      {
-        "name": "disaster_displaced",
-        "domain": "Housing",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.01014159619808197
-      },
-      {
-        "name": "unemployment_rate",
-        "domain": "Macro & Events",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.009677916765213013
+        "weight": 0.019576387479901314
       },
       {
         "name": "weekly_income",
         "domain": "Socio-economic",
         "role": "observed",
         "sensitive": false,
-        "weight": 0.008655768819153309
+        "weight": 0.018905555829405785
       },
       {
-        "name": "month_of_year",
+        "name": "cpi_inflation_annual",
+        "domain": "Macro & Events",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.018453313037753105
+      },
+      {
+        "name": "public_holidays",
         "domain": "Temporal",
         "role": "known",
         "sensitive": false,
-        "weight": 0.008372393436729908
+        "weight": 0.018119115382432938
       },
       {
-        "name": "local_eh_grants",
+        "name": "local_homelessness_rate",
         "domain": "Area",
         "role": "observed",
         "sensitive": false,
-        "weight": 0.008136142045259476
+        "weight": 0.01640619896352291
       },
       {
-        "name": "ocr_rate",
+        "name": "local_median_rent",
+        "domain": "Area",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.01621226780116558
+      },
+      {
+        "name": "local_affordability_index",
+        "domain": "Area",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.01571730151772499
+      },
+      {
+        "name": "deprivation_category",
+        "domain": "Housing",
+        "role": "outcome",
+        "sensitive": false,
+        "weight": 0.01484687626361847
+      },
+      {
+        "name": "unemployment_rate",
         "domain": "Macro & Events",
         "role": "observed",
         "sensitive": false,
-        "weight": 0.00793683435767889
-      },
-      {
-        "name": "justice_event",
-        "domain": "Justice",
-        "role": "observed",
-        "sensitive": true,
-        "weight": 0.007259181700646877
-      },
-      {
-        "name": "petrol_price",
-        "domain": "Macro & Events",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.006717562675476074
-      },
-      {
-        "name": "essential_spend_share",
-        "domain": "Socio-economic",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.006453185807913542
-      },
-      {
-        "name": "household_size_change",
-        "domain": "Household",
-        "role": "observed",
-        "sensitive": false,
-        "weight": 0.006339841056615114
+        "weight": 0.011831840500235558
       },
       {
         "name": "quarter",
         "domain": "Temporal",
         "role": "known",
         "sensitive": false,
-        "weight": 0.006334650795906782
+        "weight": 0.011453862302005291
       },
       {
-        "name": "persons_per_bedroom",
-        "domain": "Housing",
-        "role": "outcome",
+        "name": "local_price_to_income",
+        "domain": "Area",
+        "role": "observed",
         "sensitive": false,
-        "weight": 0.006094528362154961
+        "weight": 0.010509743355214596
       },
       {
-        "name": "gambling_spend_share",
-        "domain": "Behavioural",
+        "name": "disaster_displaced",
+        "domain": "Housing",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.010178535245358944
+      },
+      {
+        "name": "substance_service_contact",
+        "domain": "Health",
         "role": "observed",
         "sensitive": true,
-        "weight": 0.005948355421423912
+        "weight": 0.009878769516944885
       },
       {
-        "name": "pandemic_restriction_level",
+        "name": "essential_spend_share",
+        "domain": "Socio-economic",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.009855394251644611
+      },
+      {
+        "name": "ocr_rate",
         "domain": "Macro & Events",
         "role": "observed",
         "sensitive": false,
-        "weight": 0.0055387006141245365
+        "weight": 0.008432555012404919
       },
       {
         "name": "rent_arrears",
         "domain": "Housing",
         "role": "outcome",
         "sensitive": false,
-        "weight": 0.005507639143615961
+        "weight": 0.008003237657248974
+      },
+      {
+        "name": "month_of_year",
+        "domain": "Temporal",
+        "role": "known",
+        "sensitive": false,
+        "weight": 0.0071800448931753635
+      },
+      {
+        "name": "lease_months_remaining",
+        "domain": "Housing",
+        "role": "known",
+        "sensitive": false,
+        "weight": 0.006828037090599537
+      },
+      {
+        "name": "gambling_spend_share",
+        "domain": "Behavioural",
+        "role": "observed",
+        "sensitive": true,
+        "weight": 0.006621616892516613
+      },
+      {
+        "name": "pandemic_restriction_level",
+        "domain": "Macro & Events",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.005802073050290346
+      },
+      {
+        "name": "household_size_change",
+        "domain": "Household",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.005738076288253069
       },
       {
         "name": "local_service_spend",
         "domain": "Area",
         "role": "observed",
         "sensitive": false,
-        "weight": 0.005296970717608929
+        "weight": 0.005602902267128229
       },
       {
-        "name": "mortgage_payment",
-        "domain": "Housing",
+        "name": "local_eh_grants",
+        "domain": "Area",
         "role": "observed",
         "sensitive": false,
-        "weight": 0.0051365201361477375
+        "weight": 0.005575146060436964
       },
       {
         "name": "benefit_indexation",
         "domain": "Service / Policy",
         "role": "known",
         "sensitive": false,
-        "weight": 0.004953032359480858
+        "weight": 0.005494058132171631
+      },
+      {
+        "name": "mortgage_payment",
+        "domain": "Housing",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.004882809706032276
+      },
+      {
+        "name": "justice_event",
+        "domain": "Justice",
+        "role": "observed",
+        "sensitive": true,
+        "weight": 0.004817672539502382
+      },
+      {
+        "name": "petrol_price",
+        "domain": "Macro & Events",
+        "role": "observed",
+        "sensitive": false,
+        "weight": 0.004322329070419073
+      },
+      {
+        "name": "persons_per_bedroom",
+        "domain": "Housing",
+        "role": "outcome",
+        "sensitive": false,
+        "weight": 0.0035599630791693926
       }
     ],
     "future": [
@@ -1740,71 +1728,71 @@
         "domain": "Temporal",
         "role": "known",
         "sensitive": false,
-        "weight": 0.3958447575569153
+        "weight": 0.3946518003940582
       },
       {
         "name": "lease_months_remaining",
         "domain": "Housing",
         "role": "known",
         "sensitive": false,
-        "weight": 0.1932215839624405
-      },
-      {
-        "name": "planned_support_places",
-        "domain": "Service / Policy",
-        "role": "known",
-        "sensitive": false,
-        "weight": 0.12318967282772064
+        "weight": 0.2576911151409149
       },
       {
         "name": "quarter",
         "domain": "Temporal",
         "role": "known",
         "sensitive": false,
-        "weight": 0.11522683501243591
+        "weight": 0.09763064235448837
+      },
+      {
+        "name": "planned_support_places",
+        "domain": "Service / Policy",
+        "role": "known",
+        "sensitive": false,
+        "weight": 0.08252011984586716
       },
       {
         "name": "benefit_indexation",
         "domain": "Service / Policy",
         "role": "known",
         "sensitive": false,
-        "weight": 0.10166732966899872
+        "weight": 0.06835760921239853
       },
       {
         "name": "public_holidays",
         "domain": "Temporal",
         "role": "known",
         "sensitive": false,
-        "weight": 0.04168162867426872
+        "weight": 0.06512296944856644
       },
       {
         "name": "month_of_year",
         "domain": "Temporal",
         "role": "known",
         "sensitive": false,
-        "weight": 0.029168274253606796
+        "weight": 0.034025732427835464
       }
     ]
   },
   "attention_h6": [
-    0.06050047278404236,
-    0.05756058171391487,
-    0.060615718364715576,
-    0.055300842970609665,
-    0.05101879686117172,
-    0.05346386507153511,
-    0.04987883195281029,
-    0.05088219791650772,
-    0.05873800069093704,
-    0.06010426953434944,
-    0.07429255545139313,
-    0.09123024344444275,
-    0.05190492793917656,
-    0.04555510729551315,
-    0.048103444278240204,
-    0.04198635369539261,
-    0.03997098654508591,
-    0.0488927960395813,
+    0.09541448950767517,
+    0.06916911900043488,
+    0.06549671292304993,
+    0.055861689150333405,
+    0.05127634480595589,
+    0.04929511249065399,
+    0.04724983125925064,
+    0.048429667949676514,
+    0.0523734875023365,
+    0.05402129888534546,
+    0.05999848246574402,
+    0.06433694809675217,
+    0.05088327080011368,
+    0.050063394010066986,
+    0.04817866533994675,
+    0.0441933199763298,
+    0.043683238327503204,
+    0.05007496476173401,
     0.0,
     0.0,
     0.0,
@@ -1840,12 +1828,12 @@
   ],
   "performance_h6": {
     "n": 20,
-    "accuracy": 0.8,
-    "precision_macro": 0.5025641025641026,
-    "recall_macro": 0.5025641025641026,
-    "specificity_macro": 0.9142857142857143,
-    "f1_macro": 0.5025641025641026,
-    "auc_macro": 0.9310134310134309,
+    "accuracy": 0.85,
+    "precision_macro": 0.5314285714285715,
+    "recall_macro": 0.517948717948718,
+    "specificity_macro": 0.9285714285714286,
+    "f1_macro": 0.5232323232323232,
+    "auc_macro": 0.9352869352869352,
     "per_class": [
       {
         "tier_id": 1,
@@ -1871,11 +1859,11 @@
         "tier_id": 3,
         "name": "At Risk",
         "support": 13,
-        "precision": 0.8461538461538461,
-        "recall": 0.8461538461538461,
+        "precision": 0.8571428571428571,
+        "recall": 0.9230769230769231,
         "specificity": 0.7142857142857143,
-        "f1": 0.8461538461538461,
-        "auc": 0.9120879120879121
+        "f1": 0.888888888888889,
+        "auc": 0.9010989010989011
       },
       {
         "tier_id": 4,
@@ -1891,11 +1879,11 @@
         "tier_id": 5,
         "name": "Stable / Market Secure",
         "support": 6,
-        "precision": 0.6666666666666666,
+        "precision": 0.8,
         "recall": 0.6666666666666666,
-        "specificity": 0.8571428571428571,
-        "f1": 0.6666666666666666,
-        "auc": 0.8809523809523809
+        "specificity": 0.9285714285714286,
+        "f1": 0.7272727272727272,
+        "auc": 0.9047619047619048
       }
     ],
     "roc": [
@@ -1911,7 +1899,7 @@
       },
       {
         "name": "At Risk",
-        "auc": 0.9120879120879121,
+        "auc": 0.9010989010989011,
         "points": [
           [
             0.0,
@@ -1954,8 +1942,8 @@
             0.6923
           ],
           [
-            0.1429,
-            0.6923
+            0.0,
+            0.7692
           ],
           [
             0.1429,
@@ -1970,16 +1958,16 @@
             0.8462
           ],
           [
-            0.2857,
-            0.9231
+            0.4286,
+            0.8462
           ],
           [
             0.4286,
             0.9231
           ],
           [
-            0.4286,
-            1.0
+            0.5714,
+            0.9231
           ],
           [
             0.5714,
@@ -2091,7 +2079,7 @@
       },
       {
         "name": "Stable / Market Secure",
-        "auc": 0.8809523809523809,
+        "auc": 0.9047619047619048,
         "points": [
           [
             0.0,
@@ -2126,12 +2114,12 @@
             0.6667
           ],
           [
-            0.2857,
-            0.6667
+            0.2143,
+            0.8333
           ],
           [
-            0.2857,
-            0.8333
+            0.2143,
+            1.0
           ],
           [
             0.2857,
@@ -2198,9 +2186,9 @@
       [
         0,
         0,
-        11,
+        12,
         0,
-        2
+        1
       ],
       [
         0,
@@ -2927,5 +2915,5 @@
     },
     "val_macro_f1_h6": 0.4371428571428571
   },
-  "seconds": 19.5
+  "seconds": 22.6
 }

@@ -169,6 +169,32 @@ class PanelTests(unittest.TestCase):
         self.assertTrue(np.allclose(future, np.maximum(0, 6 - np.arange(1, 13)), atol=1e-3))
 
 
+class ExplainTests(unittest.TestCase):
+    def test_selection_and_counterfactual_contract(self):
+        torch.manual_seed(3)
+        model = TemporalFusionTransformer(d_model=16, d_hidden=24, n_heads=4, dropout=0.0)
+        model.eval()
+        from housing_tft.explain import COUNTERFACTUAL_SCENARIOS, attention_by_horizon, selection_bundle
+
+        hist_names = list(model.hist_names)
+        static_names = list(model.static_names)
+        future_names = list(model.future_names)
+        w_hist = np.random.dirichlet(np.ones(len(hist_names)), size=12)
+        w_future = np.random.dirichlet(np.ones(len(future_names)), size=12)
+        w_static = np.random.dirichlet(np.ones(len(static_names)))
+        labels_h = [f"m{i}" for i in range(12)]
+        labels_f = [f"f{i}" for i in range(12)]
+        bundle = selection_bundle(
+            hist_names, static_names, future_names, w_hist, w_static, w_future, labels_h, labels_f
+        )
+        self.assertEqual(len(bundle["history"]["weights"]), 12)
+        self.assertEqual(len(bundle["history"]["weights"][0]), len(hist_names))
+        self.assertIn("domains", bundle["history"])
+        attn = attention_by_horizon(np.ones((12, 24)) / 24, labels_h, labels_f)
+        self.assertEqual(set(attn.keys()), {"3", "6", "12"})
+        self.assertEqual(len(COUNTERFACTUAL_SCENARIOS), 5)
+
+
 class BaselineTests(unittest.TestCase):
     def test_aligned_proba_pads_missing_classes(self):
         sklearn = mock.MagicMock()
