@@ -2915,5 +2915,59 @@
     },
     "val_macro_f1_h6": 0.4371428571428571
   },
-  "seconds": 22.6
+  "seconds": 22.6,
+  "compute_footprint": {
+    "runtime": {
+      "python": "3.14.4",
+      "platform": "macOS-26.5.1-arm64-arm-64bit-Mach-O",
+      "torch": "2.15.0",
+      "threads": 8,
+      "device": "mps",
+      "device_name": "Apple Metal (MPS)"
+    },
+    "training": {
+      "epochs_ran": 11,
+      "best_val_macro_f1_h6": 0.49551414768806074,
+      "batch_size": 128,
+      "fit_whanau": 64,
+      "val_whanau": 16,
+      "test_whanau": 20,
+      "wall_seconds": 22.6,
+      "peak_rss_mb": 238.7,
+      "parameters": 490322,
+      "weight_mib": 1.87
+    },
+    "energy_note": "Estimated training energy uses a fixed average power draw for the device class (CPU \u224835 W, MPS \u224828 W, CUDA \u224895 W), not hardware power meters or CodeCarbon.",
+    "energy_training_estimate": {
+      "assumed_avg_watts": 28.0,
+      "estimated_wh": 0.176,
+      "estimated_kwh": 0.00018
+    },
+    "bundle_bytes": {
+      "model.json": 2648522,
+      "metrics.json": 54482,
+      "cohort.json": 6080,
+      "examples.json": 693255,
+      "histories.json": 686141,
+      "split.json": 3000,
+      "parity.json": 9832,
+      "total_json_bytes": 4101312,
+      "artifacts_tft_pt_bytes": 2000507
+    },
+    "inference_pytorch": {
+      "batch_size": 8,
+      "repeats": 40,
+      "ms_per_batch": 5.252,
+      "ms_per_whanau": 0.656,
+      "device": "cpu"
+    },
+    "inference_portal_js": {
+      "runtime": "node (parity with web/tft.js)",
+      "ms_per_classify": 7.261,
+      "repeats": 60,
+      "model_json_bytes": 2648522,
+      "model_json_mib": 2.53,
+      "note": "Browser latency is similar after model.json is cached; no GPU in the portal."
+    }
+  }
 }

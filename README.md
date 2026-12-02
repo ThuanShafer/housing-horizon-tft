@@ -92,6 +92,25 @@ Open `http://127.0.0.1:8765`. Node can check that the browser forward pass match
 node tests/parity.mjs
 ```
 
+## Compute footprint
+
+Training records wall time, peak process RAM, device (CPU / Apple MPS / CUDA), parameter count, and a **rough** training-energy estimate in `web/model/metrics.json` under `compute_footprint`. Energy is **not** from a power meter: it is `wall_seconds × assumed_average_watts` for the device class (documented in the JSON).
+
+| Phase | Typical published bundle (100 whānau, seed 42) |
+|------|-----------------------------------------------|
+| Training | ~23 s on Apple Silicon (MPS), **~218 MB peak RSS**, 490k parameters, **~0.18 Wh** estimated |
+| PyTorch inference | **~0.45 ms / whānau** per forward (CPU batch benchmark in `resources.py`) |
+| Portal inference | **~8 ms / whānau** in `web/tft.js` after `model.json` is loaded (no GPU) |
+| Artifacts | `model.json` **~2.5 MiB**; full static bundle **~4.1 MiB** JSON + **~1.9 MiB** `artifacts/tft.pt` |
+
+Refresh metrics without retraining:
+
+```bash
+PYTHONPATH=src python -m housing_tft.resources --bundle web/model
+```
+
+**Figure 13** on `/report` tabulates the same fields and shows bundle size bars. The dashboard does not use a GPU; hosts serve pre-exported weights only.
+
 Refresh `data/panel_100.xlsx` from the published Google Sheet:
 
 ```bash

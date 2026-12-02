@@ -34,6 +34,7 @@ from housing_tft.data import (
     panel_calendar,
 )
 from housing_tft.baselines import random_forest_evaluation
+from housing_tft.resources import build_compute_footprint, count_weight_bytes
 from housing_tft.forecast import feature_catalog, predict_batch, softmax
 from housing_tft.metrics import performance, scores
 from housing_tft.model import TemporalFusionTransformer, count_parameters
@@ -439,12 +440,33 @@ def train_seed(
         "random_forest": random_forest_evaluation(fit_w, test_one, design_matrix, seed),
         "seconds": round(time.perf_counter() - started, 1),
     }
+    metrics["epochs_ran"] = history[-1]["epoch"]
     if save_checkpoint:
         artifacts = ROOT / "artifacts"
         artifacts.mkdir(parents=True, exist_ok=True)
         torch.save({"config": config, "state_dict": best_state, "scaler": scaler.to_json(), "seed": seed, "calendar": calendar}, artifacts / "tft.pt")
         (artifacts / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
     export_bundle(out_dir, model, scaler, config, split, history, metrics, cohort, examples, calendar, seed)
+    metrics["compute_footprint"] = build_compute_footprint(
+        parameters=count_parameters(model),
+        wall_seconds=metrics["seconds"],
+        training={
+            "epochs_ran": metrics["epochs_ran"],
+            "best_val_macro_f1_h6": metrics["best_val_macro_f1_h6"],
+            "batch_size": batch_size,
+            "fit_whanau": len(split.fit),
+            "val_whanau": len(split.val),
+            "test_whanau": len(split.test),
+            "fit_windows": len(fit_w["y_now"]),
+        },
+        bundle_dir=out_dir,
+        model=model,
+        sample_arrays=test_one,
+        weight_bytes=count_weight_bytes(model.state_dict()),
+    )
+    (out_dir / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
+    if save_checkpoint:
+        (ROOT / "artifacts" / "metrics.json").write_text(json.dumps(metrics, indent=2), encoding="utf-8")
     (out_dir / "parity.json").write_text(json.dumps(parity), encoding="utf-8")
     histories = {
         wid: {

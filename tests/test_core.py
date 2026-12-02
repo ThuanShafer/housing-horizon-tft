@@ -195,6 +195,16 @@ class ExplainTests(unittest.TestCase):
         self.assertEqual(len(COUNTERFACTUAL_SCENARIOS), 5)
 
 
+class ComputeFootprintTests(unittest.TestCase):
+    def test_energy_estimate_scales_with_time(self):
+        from housing_tft.resources import estimate_energy_wh
+
+        short = estimate_energy_wh(10.0, "cpu", watts=35.0)
+        long = estimate_energy_wh(100.0, "cpu", watts=35.0)
+        self.assertAlmostEqual(long["estimated_wh"], short["estimated_wh"] * 10.0, places=2)
+        self.assertEqual(short["assumed_avg_watts"], 35.0)
+
+
 class BaselineTests(unittest.TestCase):
     def test_aligned_proba_pads_missing_classes(self):
         sklearn = mock.MagicMock()

@@ -10,7 +10,8 @@ const AC = {
   area: "#c96a52",
 };
 
-const RP_FONT = '"Times New Roman", Times, Georgia, serif';
+/** Single quoted value for valid SVG/CSS font-family attributes. */
+const RP_FONT = "Times New Roman, Times, Georgia, serif";
 
 const CHART = {
   bg: "#ffffff",
@@ -104,13 +105,19 @@ function el(tag, cls, text) {
   return node;
 }
 
+function appendSvgMarkup(parent, svgString) {
+  const holder = document.createElement("div");
+  holder.innerHTML = svgString.trim();
+  const node = holder.firstElementChild;
+  if (node) parent.append(node);
+  return node;
+}
+
 function fig(title, note, svgOrNode) {
   const figure = el("figure", "report-fig");
   figure.append(el("figcaption", null, title));
   if (typeof svgOrNode === "string") {
-    const wrap = document.createElement("div");
-    wrap.innerHTML = svgOrNode;
-    figure.append(wrap.firstElementChild);
+    appendSvgMarkup(figure, svgOrNode);
   } else {
     figure.append(svgOrNode);
   }
@@ -150,7 +157,7 @@ function splitAllocationBar(diag, families, metrics) {
     const seg = (n / total) * inner;
     const sw = stroke ? 1.5 : 0;
     rects += `<rect x="${x}" y="${barY}" width="${seg}" height="${barH}" fill="${fill}" stroke="${stroke || "none"}" stroke-width="${sw}"/>`;
-    rects += `<text x="${x + seg / 2}" y="${barY + barH / 2 + 4}" text-anchor="middle" font-size="11" fill="${countFill}" font-family=${RP_FONT} font-weight="700">${n}</text>`;
+    rects += `<text x="${x + seg / 2}" y="${barY + barH / 2 + 4}" text-anchor="middle" font-size="11" fill="${countFill}" font-family="${RP_FONT}" font-weight="700">${n}</text>`;
     x += seg;
   });
   const subtitle = cfg.n_whanau
@@ -160,13 +167,13 @@ function splitAllocationBar(diag, families, metrics) {
     .map(([, , fill, stroke], i) => {
       const lx = margin + i * 215;
       const strokeAttr = stroke ? ` stroke="${stroke}"` : "";
-      return `<rect x="${lx}" y="104" width="14" height="14" fill="${fill}"${strokeAttr}/><text x="${lx + 18}" y="115" font-size="10" fill="${fg}" font-family=${RP_FONT}>${parts[i][0]}</text>`;
+      return `<rect x="${lx}" y="104" width="14" height="14" fill="${fill}"${strokeAttr}/><text x="${lx + 18}" y="115" font-size="10" fill="${fg}" font-family="${RP_FONT}">${parts[i][0]}</text>`;
     })
     .join("");
   return (
     svgOpen(w, h) +
-    `<text x="${margin}" y="28" font-size="13" font-weight="700" fill="${fg}" font-family=${RP_FONT}>Whānau split (no tier stratification)</text>` +
-    `<text x="${margin}" y="44" font-size="10" fill="${muted}" font-family=${RP_FONT}>${subtitle}. Validation is 20% of the train pool for early stopping only.</text>` +
+    `<text x="${margin}" y="28" font-size="13" font-weight="700" fill="${fg}" font-family="${RP_FONT}">Whānau split (no tier stratification)</text>` +
+    `<text x="${margin}" y="44" font-size="10" fill="${muted}" font-family="${RP_FONT}">${subtitle}. Validation is 20% of the train pool for early stopping only.</text>` +
     rects +
     legend +
     `</svg>`
@@ -189,7 +196,7 @@ function groupedTierBars(block, labels) {
   let body = "";
   labels.forEach((label, i) => {
     const y = top + i * rowH;
-    body += `<text x="${left - 12}" y="${y + 16}" text-anchor="end" font-size="10" fill="${fg}" font-family=${RP_FONT}>${label}</text>`;
+    body += `<text x="${left - 12}" y="${y + 16}" text-anchor="end" font-size="10" fill="${fg}" font-family="${RP_FONT}">${label}</text>`;
     const shareGap =
       poolN && testN
         ? Math.abs((block.train_pool[i] / poolN) * 100 - (block.test[i] / testN) * 100)
@@ -201,15 +208,15 @@ function groupedTierBars(block, labels) {
       const bw = (counts[i] / max) * (colW - 4);
       body += `<rect x="${x0}" y="${y}" width="${Math.max(bw, counts[i] ? 2 : 0)}" height="20" fill="${fill}" rx="2"/>`;
       const weight = emphasize ? ' font-weight="700"' : "";
-      body += `<text x="${x0 + bw + 6}" y="${y + 14}" font-size="9" fill="${numFill}" font-family=${RP_FONT}${weight}>${counts[i]}</text>`;
+      body += `<text x="${x0 + bw + 6}" y="${y + 14}" font-size="9" fill="${numFill}" font-family="${RP_FONT}"${weight}>${counts[i]}</text>`;
     });
   });
   const h = top + labels.length * rowH + 24;
   return (
     svgOpen(w, h) +
-    `<text x="${left}" y="22" font-size="12" font-weight="700" fill="${fg}" font-family=${RP_FONT}>${block.label}: whānau counts by stability tier</text>` +
-    `<rect x="${xTrain}" y="36" width="12" height="12" fill="${barTrain}" rx="1"/><text x="${xTrain + 16}" y="46" font-size="9" fill="${fg}" font-family=${RP_FONT}>Train pool (n=${poolN})</text>` +
-    `<rect x="${xTest}" y="36" width="12" height="12" fill="${barTest}" rx="1"/><text x="${xTest + 16}" y="46" font-size="9" fill="${fg}" font-family=${RP_FONT}>Test (n=${testN})</text>` +
+    `<text x="${left}" y="22" font-size="12" font-weight="700" fill="${fg}" font-family="${RP_FONT}">${block.label}: whānau counts by stability tier</text>` +
+    `<rect x="${xTrain}" y="36" width="12" height="12" fill="${barTrain}" rx="1"/><text x="${xTrain + 16}" y="46" font-size="9" fill="${fg}" font-family="${RP_FONT}">Train pool (n=${poolN})</text>` +
+    `<rect x="${xTest}" y="36" width="12" height="12" fill="${barTest}" rx="1"/><text x="${xTest + 16}" y="46" font-size="9" fill="${fg}" font-family="${RP_FONT}">Test (n=${testN})</text>` +
     body +
     `</svg>`
   );
@@ -232,7 +239,7 @@ function stackedCompare(block, labels) {
   const maxDelta = block.max_abs_pp_vs_test;
   const deltaInk =
     maxDelta >= RP_THRESH.deltaHigh ? AC.flower : maxDelta >= RP_THRESH.deltaMid ? AC.area : fg;
-  svg += `<text x="44" y="26" font-size="12" font-weight="700" fill="${fg}" font-family=${RP_FONT}>Tier composition (percent). Max |Δ| vs test: <tspan fill="${deltaInk}" font-weight="800">${maxDelta.toFixed(2)}</tspan> pp</text>`;
+  svg += `<text x="44" y="26" font-size="12" font-weight="700" fill="${fg}" font-family="${RP_FONT}">Tier composition (percent). Max |Δ| vs test: <tspan fill="${deltaInk}" font-weight="800">${maxDelta.toFixed(2)}</tspan> pp</text>`;
   stacks.forEach(([, shares], si) => {
     const x = si === 0 ? x0 : x1;
     let y = 52;
@@ -246,21 +253,21 @@ function stackedCompare(block, labels) {
       const textFill = tierLabelColor(color);
       if (pct >= 0.5) {
         if (inside) {
-          svg += `<text x="${x + barW / 2}" y="${y + seg / 2 + 4}" text-anchor="middle" font-size="9" font-weight="700" fill="${textFill}" font-family=${RP_FONT}>${label}</text>`;
+          svg += `<text x="${x + barW / 2}" y="${y + seg / 2 + 4}" text-anchor="middle" font-size="9" font-weight="700" fill="${textFill}" font-family="${RP_FONT}">${label}</text>`;
         } else {
-          svg += `<text x="${x + barW + 6}" y="${y + seg - 2}" font-size="8" fill="${fg}" font-family=${RP_FONT}>${label}</text>`;
+          svg += `<text x="${x + barW + 6}" y="${y + seg - 2}" font-size="8" fill="${fg}" font-family="${RP_FONT}">${label}</text>`;
         }
       }
       y += seg;
     });
-    svg += `<text x="${x + barW / 2}" y="${52 + stackH + 18}" text-anchor="middle" font-size="10" font-weight="700" fill="${fg}" font-family=${RP_FONT}>${stacks[si][0]}</text>`;
+    svg += `<text x="${x + barW / 2}" y="${52 + stackH + 18}" text-anchor="middle" font-size="10" font-weight="700" fill="${fg}" font-family="${RP_FONT}">${stacks[si][0]}</text>`;
   });
   labels.forEach((label, ti) => {
     const ly = 52 + ti * 22;
     svg += `<rect x="44" y="${ly}" width="12" height="12" fill="${TIER_COLORS[ti]}" rx="1"/>`;
-    svg += `<text x="60" y="${ly + 10}" font-size="9" fill="${fg}" font-family=${RP_FONT}>${label}</text>`;
+    svg += `<text x="60" y="${ly + 10}" font-size="9" fill="${fg}" font-family="${RP_FONT}">${label}</text>`;
   });
-  svg += `<text x="44" y="${h - 8}" font-size="8" fill="${muted}" font-family=${RP_FONT}>Solid fills use Auckland Council brand hues by tier.</text>`;
+  svg += `<text x="44" y="${h - 8}" font-size="8" fill="${muted}" font-family="${RP_FONT}">Solid fills use Auckland Council brand hues by tier.</text>`;
   svg += "</svg>";
   return svg;
 }
@@ -276,18 +283,18 @@ function classWeightChart(diag, labels) {
   const maxC = Math.max(...counts);
   const maxW = Math.max(...weights);
   let svg = svgOpen(w, h);
-  svg += `<text x="44" y="24" font-size="12" font-weight="700" fill="${fg}" font-family=${RP_FONT}>Fit-window label counts and loss weights</text>`;
+  svg += `<text x="44" y="24" font-size="12" font-weight="700" fill="${fg}" font-family="${RP_FONT}">Fit-window label counts and loss weights</text>`;
   labels.forEach((label, i) => {
     const y = 48 + i * 28;
-    svg += `<text x="${left - 8}" y="${y + 13}" text-anchor="end" font-size="9" fill="${fg}" font-family=${RP_FONT}>${label}</text>`;
+    svg += `<text x="${left - 8}" y="${y + 13}" text-anchor="end" font-size="9" fill="${fg}" font-family="${RP_FONT}">${label}</text>`;
     const cW = (counts[i] / maxC) * 210;
     svg += `<rect x="${left}" y="${y}" width="${cW}" height="11" fill="${AC.shore}" rx="2"/>`;
-    svg += `<text x="${left + cW + 5}" y="${y + 9}" font-size="8" fill="${fg}" font-family=${RP_FONT}>${counts[i].toLocaleString()}</text>`;
+    svg += `<text x="${left + cW + 5}" y="${y + 9}" font-size="8" fill="${fg}" font-family="${RP_FONT}">${counts[i].toLocaleString()}</text>`;
     const wW = (weights[i] / maxW) * 130;
     svg += `<rect x="${left + 300}" y="${y}" width="${wW}" height="11" fill="${AC.ocean}" rx="2"/>`;
-    svg += `<text x="${left + 300 + wW + 5}" y="${y + 9}" font-size="8" fill="${fg}" font-family=${RP_FONT}>${weights[i].toFixed(3)}</text>`;
+    svg += `<text x="${left + 300 + wW + 5}" y="${y + 9}" font-size="8" fill="${fg}" font-family="${RP_FONT}">${weights[i].toFixed(3)}</text>`;
   });
-  svg += `<text x="${left}" y="188" font-size="9" fill="${muted}" font-family=${RP_FONT}>Left: all fit windows (multi-origin). Right: √(n/freq) weights in cross-entropy (mean = 1).</text>`;
+  svg += `<text x="${left}" y="188" font-size="9" fill="${muted}" font-family="${RP_FONT}">Left: all fit windows (multi-origin). Right: √(n/freq) weights in cross-entropy (mean = 1).</text>`;
   svg += "</svg>";
   return svg;
 }
@@ -308,13 +315,13 @@ function horizonHeatmap(diag, labels) {
       ...rows.flatMap((row) => row.share_pct),
     ) * 1.05;
   let svg = svgOpen(w, h);
-  svg += `<text x="44" y="26" font-size="12" font-weight="700" fill="${fg}" font-family=${RP_FONT}>Tier prevalence by decoder month (fit windows)</text>`;
+  svg += `<text x="44" y="26" font-size="12" font-weight="700" fill="${fg}" font-family="${RP_FONT}">Tier prevalence by decoder month (fit windows)</text>`;
   labels.forEach((label, c) => {
-    svg += `<text x="${left + c * cellW + cellW / 2}" y="${top - 8}" text-anchor="middle" font-size="8" fill="${fg}" font-family=${RP_FONT}>${label.replace(/^T\d\s*/, "")}</text>`;
+    svg += `<text x="${left + c * cellW + cellW / 2}" y="${top - 8}" text-anchor="middle" font-size="8" fill="${fg}" font-family="${RP_FONT}">${label.replace(/^T\d\s*/, "")}</text>`;
   });
   rows.forEach((row, r) => {
     const y = top + r * cellH;
-    svg += `<text x="${left - 10}" y="${y + 15}" text-anchor="end" font-size="9" fill="${fg}" font-family=${RP_FONT}>+${row.step}m</text>`;
+    svg += `<text x="${left - 10}" y="${y + 15}" text-anchor="end" font-size="9" fill="${fg}" font-family="${RP_FONT}">+${row.step}m</text>`;
     row.share_pct.forEach((pct, c) => {
       const x = left + c * cellW;
       const tierHex = TIER_COLORS[c];
@@ -323,10 +330,10 @@ function horizonHeatmap(diag, labels) {
       const textFill = t >= 0.38 ? tierLabelColor(tierHex) : AC.ocean;
       const label = Number(pct).toFixed(pct > 0 && pct < 10 ? 2 : 1);
       svg += `<rect x="${x}" y="${y}" width="${cellW - 2}" height="${cellH - 2}" fill="${fill}" stroke="${grid}" stroke-width="0.75"/>`;
-      svg += `<text x="${x + (cellW - 2) / 2}" y="${y + 15}" text-anchor="middle" font-size="9" font-weight="700" fill="${textFill}" font-family=${RP_FONT}>${label}</text>`;
+      svg += `<text x="${x + (cellW - 2) / 2}" y="${y + 15}" text-anchor="middle" font-size="9" font-weight="700" fill="${textFill}" font-family="${RP_FONT}">${label}</text>`;
     });
   });
-  svg += `<text x="44" y="${h - 10}" font-size="8" fill="${CHART.muted}" font-family=${RP_FONT}>Darker cells = higher share within fit windows. Color follows tier (council palette).</text>`;
+  svg += `<text x="44" y="${h - 10}" font-size="8" fill="${CHART.muted}" font-family="${RP_FONT}">Darker cells = higher share within fit windows. Color follows tier (council palette).</text>`;
   svg += "</svg>";
   return svg;
 }
@@ -357,7 +364,7 @@ function trainingCurves(history, metrics) {
     .join(" ");
   return (
     svgOpen(w, h) +
-    `<text x="${pad.l}" y="22" font-size="12" font-weight="700" fill="${fg}" font-family=${RP_FONT}>Validation macro-F1 at six months (early stopping, inner seed ${metrics.inner_seed})</text>` +
+    `<text x="${pad.l}" y="22" font-size="12" font-weight="700" fill="${fg}" font-family="${RP_FONT}">Validation macro-F1 at six months (early stopping, inner seed ${metrics.inner_seed})</text>` +
     `<rect x="${pad.l}" y="${pad.t}" width="${innerW}" height="${innerH}" fill="none" stroke="${grid}"/>` +
     `<polyline fill="none" stroke="${barTrain}" stroke-width="2.25" points="${points}"/>` +
     history
@@ -372,8 +379,8 @@ function trainingCurves(history, metrics) {
         return `<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}" stroke="${stroke}" stroke-width="${sw}"/>`;
       })
       .join("") +
-    `<text x="${pad.l}" y="${h - 10}" font-size="9" fill="${muted}" font-family=${RP_FONT}>Epoch</text>` +
-    `<text x="14" y="${pad.t + innerH / 2}" font-size="9" fill="${muted}" font-family=${RP_FONT} transform="rotate(-90 14 ${pad.t + innerH / 2})">Macro-F1</text>` +
+    `<text x="${pad.l}" y="${h - 10}" font-size="9" fill="${muted}" font-family="${RP_FONT}">Epoch</text>` +
+    `<text x="14" y="${pad.t + innerH / 2}" font-size="9" fill="${muted}" font-family="${RP_FONT}" transform="rotate(-90 14 ${pad.t + innerH / 2})">Macro-F1</text>` +
     `</svg>`
   );
 }
@@ -513,8 +520,8 @@ function reportRocChart(curves) {
     const color = REPORT_CURVE[index % REPORT_CURVE.length];
     svg += `<path d="${rocLineD(curve.points)}" fill="none" stroke="${color}" stroke-width="2.25"/>`;
   });
-  svg += `<text x="120" y="222" text-anchor="middle" font-size="10" fill="${fg}" font-family=${RP_FONT}>False positive rate</text>`;
-  svg += `<text x="12" y="18" font-size="10" fill="${fg}" font-family=${RP_FONT}>True positive rate</text>`;
+  svg += `<text x="120" y="222" text-anchor="middle" font-size="10" fill="${fg}" font-family="${RP_FONT}">False positive rate</text>`;
+  svg += `<text x="12" y="18" font-size="10" fill="${fg}" font-family="${RP_FONT}">True positive rate</text>`;
   svg += "</svg>";
   const wrap = el("div", "report-roc-wrap");
   const inner = document.createElement("div");
@@ -577,6 +584,93 @@ function reportTierCompare(cohort, originLabel, tierNames) {
   const panel = el("div", "report-chart-panel");
   panel.append(wrap, key);
   return panel;
+}
+
+function formatBytes(n) {
+  const v = Number(n);
+  if (!Number.isFinite(v)) return "—";
+  if (v >= 1e6) return `${(v / 1e6).toFixed(2)} MB`;
+  if (v >= 1024) return `${(v / 1024).toFixed(1)} kB`;
+  return `${v} B`;
+}
+
+function computeSummaryTable(fp) {
+  const table = el("table", "report-table");
+  const head = el("tr");
+  ["Phase", "Metric", "Value"].forEach((c) => head.append(el("th", null, c)));
+  table.append(el("thead").appendChild(head).parentNode);
+  const body = el("tbody");
+  const rt = fp.runtime || {};
+  const tr = fp.training || {};
+  const en = fp.energy_training_estimate || {};
+  const py = fp.inference_pytorch || {};
+  const js = fp.inference_portal_js || {};
+  const rows = [
+    ["Training", "Device", `${rt.device_name || rt.device || "—"} (${rt.device || "cpu"})`],
+    ["Training", "Wall time", `${tr.wall_seconds ?? "—"} s · ${tr.epochs_ran ?? "—"} epochs`],
+    ["Training", "Peak RAM (process)", tr.peak_rss_mb != null ? `${tr.peak_rss_mb} MB` : "—"],
+    ["Training", "Fit windows", tr.fit_windows != null ? String(tr.fit_windows) : "—"],
+    ["Training", "Learnable parameters", tr.parameters != null ? tr.parameters.toLocaleString() : "—"],
+    ["Training", "Weight tensors", tr.weight_mib != null ? `${tr.weight_mib} MiB (float32)` : "—"],
+    ["Training", "Est. energy", en.estimated_wh != null ? `~${en.estimated_wh} Wh (${en.estimated_kwh} kWh @ ${en.assumed_avg_watts} W avg.)` : "—"],
+    ["Inference (Python)", "Forward pass", py.ms_per_whanau != null ? `${py.ms_per_whanau} ms / whānau (batch ${py.batch_size})` : "—"],
+    ["Inference (Portal)", "classify() in browser", js.ms_per_classify != null ? `${js.ms_per_classify} ms / whānau` : js.error ? "see note" : "—"],
+    ["Portal bundle", "model.json", formatBytes(fp.bundle_bytes?.["model.json"])],
+    ["Portal bundle", "All JSON served", formatBytes(fp.bundle_bytes?.total_json_bytes)],
+    ["Artifact", "tft.pt checkpoint", formatBytes(fp.bundle_bytes?.artifacts_tft_pt_bytes)],
+  ];
+  rows.forEach(([phase, metric, value]) => {
+    const row = el("tr");
+    row.append(el("td", null, phase), el("td", null, metric), tdNum(value, metric.includes("Est.") ? "rp-flag--mid" : ""));
+    body.append(row);
+  });
+  table.append(body);
+  return table;
+}
+
+function bundleFootprintBars(fp) {
+  const bytes = fp.bundle_bytes || {};
+  const items = [
+    ["model.json (weights)", bytes["model.json"]],
+    ["histories.json", bytes["histories.json"]],
+    ["examples.json", bytes["examples.json"]],
+    ["metrics.json", bytes["metrics.json"]],
+  ].filter(([, v]) => v);
+  if (!items.length) return null;
+  const max = Math.max(...items.map(([, v]) => v));
+  const w = 620;
+  const rowH = 26;
+  const left = 168;
+  const barW = 380;
+  const h = 56 + items.length * rowH;
+  const { fg, muted, barTrain, barTest } = CHART;
+  let svg = svgOpen(w, h);
+  svg += `<text x="44" y="26" font-size="12" font-weight="700" fill="${fg}" font-family="${RP_FONT}">Published bundle size on disk (JSON)</text>`;
+  items.forEach(([label, size], i) => {
+    const y = 48 + i * rowH;
+    const bw = Math.round(((size / max) * barW) * 100) / 100;
+    const labelX = Math.round((left + bw + 8) * 100) / 100;
+    svg += `<text x="${left - 10}" y="${y + 15}" text-anchor="end" font-size="9" fill="${fg}" font-family="${RP_FONT}">${label}</text>`;
+    svg += `<rect x="${left}" y="${y}" width="${bw}" height="18" fill="${i === 0 ? barTrain : barTest}" rx="2"/>`;
+    svg += `<text x="${labelX}" y="${y + 13}" font-size="9" fill="${fg}" font-family="${RP_FONT}">${formatBytes(size)}</text>`;
+  });
+  svg += `<text x="44" y="${h - 8}" font-size="8" fill="${muted}" font-family="${RP_FONT}">Browser downloads model.json once; inference is pure JavaScript (no PyTorch, no GPU).</text>`;
+  svg += "</svg>";
+  return svg;
+}
+
+function computeFootprintSection(fp) {
+  const wrap = el("div", "report-compute");
+  wrap.append(computeSummaryTable(fp));
+  const bars = bundleFootprintBars(fp);
+  if (bars) appendSvgMarkup(wrap, bars);
+  if (fp.energy_note) {
+    wrap.append(el("p", "fig-note", fp.energy_note));
+  }
+  if (fp.inference_portal_js?.error) {
+    wrap.append(el("p", "fig-note", "Portal benchmark was not recorded in this bundle; rerun PYTHONPATH=src python -m housing_tft.resources --bundle web/model."));
+  }
+  return wrap;
 }
 
 function appendEvaluationFigures(root, metrics, cohort) {
@@ -744,6 +838,16 @@ async function main() {
   }
 
   appendEvaluationFigures(root, metrics, cohort);
+
+  if (metrics.compute_footprint) {
+    root.append(
+      fig(
+        "Figure 13. Compute, memory, and energy footprint",
+        "Training on the published 100-whānau panel (seed 42). Energy is an order-of-magnitude estimate from wall time and a typical device power draw—not a metered reading.",
+        computeFootprintSection(metrics.compute_footprint),
+      ),
+    );
+  }
 }
 
 main();

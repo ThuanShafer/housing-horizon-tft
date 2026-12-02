@@ -184,6 +184,11 @@ figure.report-fig {
   color: #b42318;
   background: var(--rp-flag-high-bg);
 }
+.report-compute {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
 .report-grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
